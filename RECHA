@@ -1,4 +1,4 @@
---// HAMZA RECHAT | PART 1: Setup, Security, JSON & Avatar Banner
+--// HAMZA RECHAT | PART 1: Setup, Security, JSON & Banner
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -59,7 +59,7 @@ end
 HR.AddCorner, HR.AddStroke, HR.SaveJSON, HR.LoadJSON = AddCorner, AddStroke, SaveJSON, LoadJSON
 
 local LoadFrame = Instance.new("Frame", ScreenGui)
-LoadFrame.Size, LoadFrame.BackgroundColor3, LoadFrame.BorderSizePixel, LoadFrame.ZIndex = UDim2.new(1, 0, 1, 0), Color3.fromRGB(7, 2, 5), 0, 50
+LoadFrame.Name, LoadFrame.Size, LoadFrame.BackgroundColor3, LoadFrame.BorderSizePixel, LoadFrame.ZIndex = "LoadFrame", UDim2.new(1, 0, 1, 0), Color3.fromRGB(7, 2, 5), 0, 50
 HR.LoadFrame = LoadFrame
 
 local BgGrad = Instance.new("UIGradient", LoadFrame)
@@ -72,13 +72,13 @@ BgGrad.Color = ColorSequence.new({
 BgGrad.Rotation = 28
 
 local Banner = Instance.new("Frame", LoadFrame)
-Banner.Name, Banner.AnchorPoint, Banner.Position, Banner.Size = "Banner", Vector2.new(1, 0), UDim2.new(0.97, 0, 0.04, 0), UDim2.fromOffset(250, 62)
-Banner.BackgroundColor3, Banner.BackgroundTransparency, Banner.ZIndex = Color3.fromRGB(18, 5, 9), 0.2, 65
+Banner.AnchorPoint, Banner.Position, Banner.Size = Vector2.new(1, 0), UDim2.new(0.97, 0, 0.04, 0), UDim2.fromOffset(248, 60)
+Banner.BackgroundColor3, Banner.BackgroundTransparency, Banner.ZIndex = Color3.fromRGB(18, 5, 9), 0.18, 66
 AddCorner(Banner, 10); AddStroke(Banner, Color3.fromRGB(255, 50, 72), 1.3, 0.1)
 
 local AvatarBox = Instance.new("ImageLabel", Banner)
 AvatarBox.AnchorPoint, AvatarBox.Position, AvatarBox.Size = Vector2.new(0, 0.5), UDim2.new(0, 9, 0.5, 0), UDim2.fromOffset(42, 42)
-AvatarBox.BackgroundColor3, AvatarBox.ZIndex = Color3.fromRGB(28, 7, 12), 66
+AvatarBox.BackgroundColor3, AvatarBox.ZIndex = Color3.fromRGB(28, 7, 12), 67
 AddCorner(AvatarBox, 21); AddStroke(AvatarBox, Color3.fromRGB(255, 75, 95), 1.5)
 
 task.spawn(function()
@@ -92,119 +92,136 @@ end)
 local function BTxt(t, y, h, sz, f, c)
 	local l = Instance.new("TextLabel", Banner)
 	l.Size, l.Position, l.BackgroundTransparency = UDim2.new(1, -60, 0, h), UDim2.new(0, 54, 0, y), 1
-	l.Text, l.TextColor3, l.Font, l.TextSize, l.TextXAlignment, l.ZIndex = t, c, f, sz, Enum.TextXAlignment.Right, 66
+	l.Text, l.TextColor3, l.Font, l.TextSize, l.TextXAlignment, l.ZIndex = t, c, f, sz, Enum.TextXAlignment.Right, 67
 end
 BTxt("WELCOME TO RECHAT", 3, 13, 8.2, Enum.Font.GothamBold, Color3.fromRGB(255, 200, 210))
-BTxt("HAMZA", 16, 24, 20, Enum.Font.GothamBlack, Color3.fromRGB(255, 242, 245))
-BTxt("RECHAT", 41, 15, 11, Enum.Font.GothamBold, Color3.fromRGB(255, 68, 90))
---// HAMZA RECHAT | PART 2: Loading HUD Orbs, Scanline, Telemetry & Flash
+BTxt("HAMZA", 16, 23, 19, Enum.Font.GothamBlack, Color3.fromRGB(255, 242, 245))
+BTxt("RECHAT", 40, 15, 11, Enum.Font.GothamBold, Color3.fromRGB(255, 68, 90))
+--// HAMZA RECHAT | PART 2: Telemetry, LogCard, Percent & Flash
 local LoadFrame = HR.LoadFrame
-local Orbs = {}
-for _, cfg in ipairs({
-	{0.12, 0.18, 220, Color3.fromRGB(225, 29, 72), 0.88},
-	{0.88, 0.25, 240, Color3.fromRGB(147, 51, 234), 0.88},
-	{0.20, 0.84, 210, Color3.fromRGB(190, 18, 60), 0.90},
-	{0.82, 0.80, 230, Color3.fromRGB(88, 28, 135), 0.88},
-}) do
-	local orb = Instance.new("Frame", LoadFrame)
-	orb.AnchorPoint, orb.Position, orb.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(cfg[1], cfg[2]), UDim2.fromOffset(cfg[3], cfg[3])
-	orb.BackgroundColor3, orb.BackgroundTransparency, orb.BorderSizePixel, orb.ZIndex = cfg[4], cfg[5], 0, 51
-	HR.AddCorner(orb, cfg[3] / 2)
-	table.insert(Orbs, {orb, cfg[1], cfg[2], math.random() * 6.28})
-end
-
-local ScanLine = Instance.new("Frame", LoadFrame)
-ScanLine.Size, ScanLine.Position = UDim2.new(1, 0, 0, 3), UDim2.new(0, 0, 0, 0)
-ScanLine.BackgroundColor3, ScanLine.BackgroundTransparency, ScanLine.BorderSizePixel, ScanLine.ZIndex = Color3.fromRGB(255, 72, 102), 0.55, 0, 53
-Instance.new("UIGradient", ScanLine).Transparency = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.08), NumberSequenceKeypoint.new(1, 1),
-})
-
 local TelemetryLbl = Instance.new("TextLabel", LoadFrame)
 TelemetryLbl.Position, TelemetryLbl.Size = UDim2.new(0.03, 0, 0.04, 0), UDim2.fromOffset(215, 24)
-TelemetryLbl.BackgroundColor3, TelemetryLbl.BackgroundTransparency = Color3.fromRGB(20, 5, 11), 0.22
+TelemetryLbl.BackgroundColor3, TelemetryLbl.BackgroundTransparency = Color3.fromRGB(20, 5, 11), 0.2
 TelemetryLbl.Text, TelemetryLbl.TextColor3 = "BLOOD_MOON // 0x0000", Color3.fromRGB(255, 105, 128)
-TelemetryLbl.Font, TelemetryLbl.TextSize, TelemetryLbl.ZIndex = Enum.Font.Code, 10.5, 64
+TelemetryLbl.Font, TelemetryLbl.TextSize, TelemetryLbl.ZIndex = Enum.Font.Code, 10.5, 66
 HR.AddCorner(TelemetryLbl, 6); HR.AddStroke(TelemetryLbl, Color3.fromRGB(255, 60, 88), 1)
+
+local LogCard = Instance.new("TextLabel", LoadFrame)
+LogCard.Name, LogCard.AnchorPoint, LogCard.Position, LogCard.Size = "LogCard", Vector2.new(0, 0.5), UDim2.new(0.03, 0, 0.5, 0), UDim2.fromOffset(186, 104)
+LogCard.BackgroundColor3, LogCard.BackgroundTransparency, LogCard.TextColor3 = Color3.fromRGB(18, 5, 12), 0.22, Color3.fromRGB(255, 198, 210)
+LogCard.Font, LogCard.TextSize, LogCard.TextXAlignment, LogCard.TextYAlignment, LogCard.ZIndex = Enum.Font.Code, 9.5, Enum.TextXAlignment.Left, Enum.TextYAlignment.Top, 66
+LogCard.Text = "[OK] UI Scale: 468x312\n[OK] Snow: 3-Layer Depth\n[OK] Aurora: Polar Shear\n[OK] Chakra: Locked"
+HR.AddCorner(LogCard, 8); HR.AddStroke(LogCard, Color3.fromRGB(255, 65, 92), 1.1, 0.22)
 
 local PercentLbl = Instance.new("TextLabel", LoadFrame)
 PercentLbl.AnchorPoint, PercentLbl.Position = Vector2.new(1, 1), UDim2.new(0.97, 0, 0.95, 0)
-PercentLbl.Size, PercentLbl.BackgroundTransparency = UDim2.fromOffset(165, 24), 1
+PercentLbl.Size, PercentLbl.BackgroundTransparency = UDim2.fromOffset(175, 24), 1
 PercentLbl.Text, PercentLbl.TextColor3 = "0% • PHASE 1/4", Color3.fromRGB(255, 130, 148)
-PercentLbl.Font, PercentLbl.TextSize, PercentLbl.TextXAlignment, PercentLbl.ZIndex = Enum.Font.GothamBlack, 10.5, Enum.TextXAlignment.Right, 64
+PercentLbl.Font, PercentLbl.TextSize, PercentLbl.TextXAlignment, PercentLbl.ZIndex = Enum.Font.GothamBlack, 10.5, Enum.TextXAlignment.Right, 66
 
 local FlashOverlay = Instance.new("Frame", HR.ScreenGui)
-FlashOverlay.Name, FlashOverlay.Size, FlashOverlay.BackgroundColor3 = "HR_FlashOverlay", UDim2.new(1, 0, 1, 0), Color3.fromRGB(220, 24, 52)
-FlashOverlay.BackgroundTransparency, FlashOverlay.BorderSizePixel, FlashOverlay.ZIndex = 1, 0, 120
-HR.LoadExtras = {Orbs = Orbs, ScanLine = ScanLine, TelemetryLbl = TelemetryLbl, PercentLbl = PercentLbl, FlashOverlay = FlashOverlay}
+FlashOverlay.Size, FlashOverlay.BackgroundColor3, FlashOverlay.BackgroundTransparency, FlashOverlay.BorderSizePixel, FlashOverlay.ZIndex = UDim2.new(1, 0, 1, 0), Color3.fromRGB(220, 24, 52), 1, 0, 120
+HR.LoadExtras = {TelemetryLbl = TelemetryLbl, LogCard = LogCard, PercentLbl = PercentLbl, FlashOverlay = FlashOverlay}
 --// HAMZA RECHAT | PART 3: Loading Aurora & EQ Banks
-local LoadFrame, RunService = HR.LoadFrame, HR.RunService
+local LoadFrame = HR.LoadFrame
 local LoadAurora = Instance.new("Frame", LoadFrame)
-LoadAurora.Size, LoadAurora.BackgroundTransparency, LoadAurora.ClipsDescendants, LoadAurora.ZIndex = UDim2.new(1, 0, 1, 0), 1, true, 52
+LoadAurora.Size, LoadAurora.BackgroundTransparency, LoadAurora.ClipsDescendants, LoadAurora.ZIndex = UDim2.new(1, 0, 1, 0), 1, true, 51
 local loadCurtains = {}
 for i, cfg in ipairs({
-	{0.18, 145, -12, 0.42, 0.52, Color3.fromRGB(52, 211, 153), Color3.fromRGB(168, 85, 247), Color3.fromRGB(255, 45, 85)},
-	{0.36, 170,   8, 0.48, 0.68, Color3.fromRGB(34, 211, 238), Color3.fromRGB(244, 63, 94),  Color3.fromRGB(192, 132, 252)},
-	{0.56, 135, -10, 0.55, 0.44, Color3.fromRGB(250, 204, 21), Color3.fromRGB(126, 34, 206), Color3.fromRGB(52, 211, 153)},
+	{0.20, 140, -11, Color3.fromRGB(52, 211, 153), Color3.fromRGB(168, 85, 247)},
+	{0.48, 160,   7, Color3.fromRGB(34, 211, 238), Color3.fromRGB(244, 63, 94)},
+	{0.74, 125, -10, Color3.fromRGB(250, 204, 21), Color3.fromRGB(126, 34, 206)},
 }) do
 	local rib = Instance.new("Frame", LoadAurora)
 	rib.AnchorPoint, rib.Position, rib.Size, rib.Rotation = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, cfg[1], 0), UDim2.new(2.2, 0, 0, cfg[2]), cfg[3]
-	rib.BackgroundColor3, rib.BackgroundTransparency, rib.BorderSizePixel, rib.ZIndex = Color3.new(1, 1, 1), cfg[4], 0, 52 + i
+	rib.BackgroundColor3, rib.BackgroundTransparency, rib.BorderSizePixel, rib.ZIndex = Color3.new(1, 1, 1), 0.62, 0, 51 + i
 	HR.AddCorner(rib, 120)
 	local g = Instance.new("UIGradient", rib)
-	g.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, cfg[6]), ColorSequenceKeypoint.new(0.5, cfg[7]), ColorSequenceKeypoint.new(1, cfg[8])})
-	table.insert(loadCurtains, {rib, g, cfg[1], cfg[3], cfg[5], i * 1.7})
+	g.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, cfg[4]), ColorSequenceKeypoint.new(0.5, cfg[5]), ColorSequenceKeypoint.new(1, cfg[4])})
+	table.insert(loadCurtains, {rib, g, cfg[1], cfg[3], i * 1.5})
 end
+
 local EqBanks = {}
 for sideIdx, xScale in ipairs({0.14, 0.86}) do
 	local bank = Instance.new("Frame", LoadFrame)
 	bank.AnchorPoint, bank.Position, bank.Size = Vector2.new(0.5, 0.5), UDim2.new(xScale, 0, 0.48, 0), UDim2.fromOffset(74, 196)
-	bank.BackgroundColor3, bank.BackgroundTransparency, bank.ZIndex = Color3.fromRGB(16, 5, 11), 0.35, 55
-	HR.AddCorner(bank, 10); HR.AddStroke(bank, Color3.fromRGB(255, 65, 95), 1, 0.35)
+	bank.BackgroundColor3, bank.BackgroundTransparency, bank.ZIndex = Color3.fromRGB(16, 5, 11), 0.32, 57
+	HR.AddCorner(bank, 10); HR.AddStroke(bank, Color3.fromRGB(255, 65, 95), 1, 0.3)
 	local cols = {}
 	for c = 1, 7 do
 		local slot = Instance.new("Frame", bank)
 		slot.Size, slot.Position = UDim2.fromOffset(6, 174), UDim2.fromOffset(6 + (c - 1) * 9.5, 11)
-		slot.BackgroundColor3, slot.BackgroundTransparency, slot.ZIndex = Color3.fromRGB(38, 10, 18), 0.45, 56; HR.AddCorner(slot, 3)
+		slot.BackgroundColor3, slot.BackgroundTransparency, slot.ZIndex = Color3.fromRGB(38, 10, 18), 0.45, 58; HR.AddCorner(slot, 3)
 		local fill = Instance.new("Frame", slot)
 		fill.AnchorPoint, fill.Position, fill.Size = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, 0), UDim2.new(1, 0, 0.35, 0)
-		fill.BackgroundColor3, fill.ZIndex = Color3.fromRGB(255, 65, 95), 57; HR.AddCorner(fill, 3)
+		fill.BackgroundColor3, fill.ZIndex = Color3.fromRGB(255, 65, 95), 59; HR.AddCorner(fill, 3)
 		table.insert(cols, {fill = fill, phase = (sideIdx * 1.1) + c * 0.65})
 	end
 	table.insert(EqBanks, cols)
 end
 HR.LoadCurtains, HR.EqBanks = loadCurtains, EqBanks
---// HAMZA RECHAT | PART 4: Ritual Chakra & Build
-local LoadFrame, TweenService, RunService = HR.LoadFrame, HR.TweenService, HR.RunService
+--// HAMZA RECHAT | PART 4: Ritual Chakra Rings, Ticks, Diamonds & Bar
+local LoadFrame = HR.LoadFrame
 local ChakraRoot = Instance.new("Frame", LoadFrame)
-ChakraRoot.AnchorPoint, ChakraRoot.Position, ChakraRoot.Size = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.45, 0), UDim2.fromOffset(228, 228)
-ChakraRoot.BackgroundTransparency, ChakraRoot.ZIndex = 1, 56
+ChakraRoot.Name, ChakraRoot.AnchorPoint, ChakraRoot.Position, ChakraRoot.Size = "ChakraRoot", Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.45, 0), UDim2.fromOffset(228, 228)
+ChakraRoot.BackgroundTransparency, ChakraRoot.ZIndex = 1, 60
+
+local rings = {}
+for i, cfg in ipairs({
+	{224, 1.8, Color3.fromRGB(250, 204, 21), 12},
+	{194, 2.6, Color3.fromRGB(255, 42, 72), -18},
+	{156, 2.0, Color3.fromRGB(192, 132, 252), 26},
+	{116, 2.2, Color3.fromRGB(34, 211, 238), -36},
+}) do
+	local r = Instance.new("Frame", ChakraRoot)
+	r.AnchorPoint, r.Position, r.Size = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.fromOffset(cfg[1], cfg[1])
+	r.BackgroundTransparency, r.ZIndex = 1, 60 + i
+	HR.AddCorner(r, cfg[1] / 2); HR.AddStroke(r, cfg[3], cfg[2], 0.1)
+	table.insert(rings, {r, cfg[4]})
+end
+
+local TickGroup = Instance.new("Frame", ChakraRoot)
+TickGroup.Name, TickGroup.AnchorPoint, TickGroup.Position, TickGroup.Size = "TickGroup", Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.fromOffset(228, 228)
+TickGroup.BackgroundTransparency, TickGroup.ZIndex = 1, 61
+for i = 0, 23 do
+	local tk = Instance.new("Frame", TickGroup)
+	tk.AnchorPoint, tk.Position, tk.Rotation = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), i * 15
+	tk.Size = UDim2.fromOffset((i % 6 == 0) and 220 or 184, (i % 6 == 0) and 2.5 or 1.2)
+	tk.BackgroundColor3 = (i % 6 == 0) and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(255, 80, 105)
+	tk.BackgroundTransparency, tk.BorderSizePixel, tk.ZIndex = 0.35, 0, 61
+end
+
+local Diamond = Instance.new("Frame", ChakraRoot)
+Diamond.Name, Diamond.AnchorPoint, Diamond.Position, Diamond.Size, Diamond.Rotation = "Diamond", Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.fromOffset(102, 102), 45
+Diamond.BackgroundTransparency, Diamond.ZIndex = 1, 62; HR.AddStroke(Diamond, Color3.fromRGB(255, 115, 138), 1.8, 0.1)
+
+local Diamond2 = Instance.new("Frame", ChakraRoot)
+Diamond2.Name, Diamond2.AnchorPoint, Diamond2.Position, Diamond2.Size = "Diamond2", Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.fromOffset(102, 102)
+Diamond2.BackgroundTransparency, Diamond2.ZIndex = 1, 62; HR.AddStroke(Diamond2, Color3.fromRGB(250, 204, 21), 1.3, 0.2)
+
 local CenterH = Instance.new("TextLabel", ChakraRoot)
 CenterH.AnchorPoint, CenterH.Position, CenterH.Size = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.fromOffset(64, 64)
 CenterH.BackgroundColor3, CenterH.Text, CenterH.TextColor3 = Color3.fromRGB(24, 4, 10), "H", Color3.fromRGB(255, 245, 248)
-CenterH.Font, CenterH.TextSize, CenterH.ZIndex = Enum.Font.GothamBlack, 36, 61
+CenterH.Font, CenterH.TextSize, CenterH.ZIndex = Enum.Font.GothamBlack, 36, 65
 HR.AddCorner(CenterH, 32); HR.AddStroke(CenterH, Color3.fromRGB(250, 204, 21), 2.2)
-local Status = Instance.new("TextLabel", LoadFrame)
-Status.AnchorPoint, Status.Position, Status.Size = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.77, 0), UDim2.new(0.78, 0, 0, 20)
-Status.BackgroundTransparency, Status.Text, Status.TextColor3 = 1, "Summoning Blood Moon ritual...", Color3.fromRGB(255, 190, 202)
-Status.Font, Status.TextSize, Status.ZIndex = Enum.Font.GothamBold, 11, 62
+
 local BarBg = Instance.new("Frame", LoadFrame)
 BarBg.AnchorPoint, BarBg.Position, BarBg.Size = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.83, 0), UDim2.new(0.40, 0, 0, 8)
-BarBg.BackgroundColor3, BarBg.ZIndex = Color3.fromRGB(48, 10, 20), 62; HR.AddCorner(BarBg, 4)
+BarBg.BackgroundColor3, BarBg.ZIndex = Color3.fromRGB(48, 10, 20), 65; HR.AddCorner(BarBg, 4)
 local BarFill = Instance.new("Frame", BarBg)
-BarFill.Size, BarFill.BackgroundColor3, BarFill.ZIndex = UDim2.new(0, 0, 1, 0), Color3.fromRGB(255, 48, 76), 63; HR.AddCorner(BarFill, 4)
-HR.Chakra = {CenterH = CenterH, Status = Status, BarFill = BarFill}
---// HAMZA RECHAT | PART 5: Compact Main UI, Outer Glow & 7-Tab Bar
+BarFill.Size, BarFill.BackgroundColor3, BarFill.ZIndex = UDim2.new(0, 0, 1, 0), Color3.fromRGB(255, 48, 76), 66; HR.AddCorner(BarFill, 4)
+HR.Chakra = {rings = rings, TickGroup = TickGroup, Diamond = Diamond, Diamond2 = Diamond2, CenterH = CenterH, BarFill = BarFill}
+--// HAMZA RECHAT | PART 5: Main UI, Glow, Layering & 7-Tab Bar
 local Theme = HR.Theme
 local ToggleBtn = Instance.new("TextButton", HR.ScreenGui)
 ToggleBtn.Size, ToggleBtn.Position, ToggleBtn.Text = UDim2.fromOffset(42, 42), UDim2.new(0, 12, 0.5, -21), "HR"
 ToggleBtn.BackgroundColor3, ToggleBtn.TextColor3, ToggleBtn.Font, ToggleBtn.TextSize = Theme.Bg, Theme.Primary, Enum.Font.GothamBlack, 14
-ToggleBtn.Active, ToggleBtn.Draggable, ToggleBtn.Visible = true, true, false
+ToggleBtn.Active, ToggleBtn.Draggable, ToggleBtn.Visible, ToggleBtn.ZIndex = true, true, false, 95
 HR.AddCorner(ToggleBtn, 21); HR.AddStroke(ToggleBtn, Theme.Primary, 1.8)
 
 local MainFrame = Instance.new("Frame", HR.ScreenGui)
 MainFrame.Name, MainFrame.AnchorPoint, MainFrame.Position, MainFrame.Size = "MainFrame", Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0), UDim2.fromOffset(468, 312)
-MainFrame.BackgroundColor3, MainFrame.Active, MainFrame.Draggable, MainFrame.Visible = Theme.Bg, true, true, false
+MainFrame.BackgroundColor3, MainFrame.Active, MainFrame.Draggable, MainFrame.Visible, MainFrame.ZIndex = Theme.Bg, true, true, false, 20
 HR.AddCorner(MainFrame, 12)
 
 local OuterGlow = Instance.new("Frame", MainFrame)
@@ -213,31 +230,32 @@ OuterGlow.BackgroundColor3, OuterGlow.BackgroundTransparency, OuterGlow.ZIndex =
 local glowStroke = HR.AddStroke(OuterGlow, Color3.fromRGB(255, 72, 102), 2, 0.45)
 
 local Inner = Instance.new("Frame", MainFrame)
-Inner.Size, Inner.Position = UDim2.new(1, -12, 1, -12), UDim2.fromOffset(6, 6)
-Inner.BackgroundColor3, Inner.ClipsDescendants, Inner.ZIndex = Theme.Bg, true, 5; HR.AddCorner(Inner, 8)
+Inner.Name, Inner.Position, Inner.Size = "Inner", UDim2.fromOffset(6, 6), UDim2.new(1, -12, 1, -12)
+Inner.BackgroundColor3, Inner.ClipsDescendants, Inner.ZIndex = Theme.Bg, true, 22; HR.AddCorner(Inner, 8)
 
 local HeaderBar = Instance.new("Frame", Inner)
-HeaderBar.Size, HeaderBar.BackgroundColor3, HeaderBar.ZIndex = UDim2.new(1, 0, 0, 32), Theme.Panel, 16
+HeaderBar.Name, HeaderBar.Size, HeaderBar.BackgroundColor3, HeaderBar.ZIndex = "HeaderBar", UDim2.new(1, 0, 0, 32), Theme.Panel, 85
 local BrandLbl = Instance.new("TextLabel", HeaderBar)
-BrandLbl.Size, BrandLbl.Position, BrandLbl.BackgroundTransparency = UDim2.new(1, -185, 1, 0), UDim2.fromOffset(24, 0), 1
-BrandLbl.Text, BrandLbl.TextColor3, BrandLbl.Font, BrandLbl.TextSize = "HAMZA RECHAT • " .. HR.CurrentTitle, Theme.Text, Enum.Font.GothamBlack, 11
-BrandLbl.TextXAlignment, BrandLbl.RichText, BrandLbl.ZIndex = Enum.TextXAlignment.Left, true, 17
+BrandLbl.Position, BrandLbl.Size, BrandLbl.BackgroundTransparency = UDim2.fromOffset(10, 0), UDim2.new(1, -175, 1, 0), 1
+BrandLbl.Text, BrandLbl.TextColor3, BrandLbl.Font, BrandLbl.TextSize = "HAMZA RECHAT • " .. HR.CurrentTitle, Theme.Text, Enum.Font.GothamBlack, 10.5
+BrandLbl.TextXAlignment, BrandLbl.RichText, BrandLbl.ZIndex = Enum.TextXAlignment.Left, true, 86
 
 local CloseBtn = Instance.new("TextButton", HeaderBar)
 CloseBtn.AnchorPoint, CloseBtn.Position, CloseBtn.Size = Vector2.new(1, 0.5), UDim2.new(1, -8, 0.5, 0), UDim2.fromOffset(22, 22)
-CloseBtn.BackgroundColor3, CloseBtn.Text, CloseBtn.TextColor3, CloseBtn.Font, CloseBtn.TextSize, CloseBtn.ZIndex = Color3.fromRGB(205, 42, 62), "X", Color3.new(1,1,1), Enum.Font.GothamBold, 11, 17; HR.AddCorner(CloseBtn, 5)
-CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+CloseBtn.BackgroundColor3, CloseBtn.Text, CloseBtn.TextColor3, CloseBtn.Font, CloseBtn.TextSize, CloseBtn.ZIndex = Color3.fromRGB(205, 42, 62), "X", Color3.new(1, 1, 1), Enum.Font.GothamBold, 11, 86
+HR.AddCorner(CloseBtn, 5)
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false; ToggleBtn.Visible = true end)
 ToggleBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
 
 local Tabs = {"CHAT", "GLOBAL", "SERVER", "DM", "TITLES", "SETTINGS", "INFO"}
 local TabBar = Instance.new("Frame", Inner)
-TabBar.Position, TabBar.Size, TabBar.BackgroundColor3, TabBar.ZIndex = UDim2.fromOffset(6, 38), UDim2.new(1, -12, 0, 28), Theme.Panel, 60
-HR.AddCorner(TabBar, 6)
+TabBar.Name, TabBar.Position, TabBar.Size, TabBar.BackgroundColor3, TabBar.ZIndex = "HR_TabBarFixed", UDim2.fromOffset(6, 38), UDim2.new(1, -12, 0, 28), Theme.Panel, 80
+HR.AddCorner(TabBar, 6); HR.AddStroke(TabBar, Color3.fromRGB(255, 65, 90), 1, 0.25)
 local tLay = Instance.new("UIListLayout", TabBar)
-tLay.FillDirection, tLay.HorizontalAlignment, tLay.Padding = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, UDim.new(0, 3)
+tLay.FillDirection, tLay.HorizontalAlignment, tLay.VerticalAlignment, tLay.Padding = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center, UDim.new(0, 3)
 
 local BodyArea = Instance.new("Frame", Inner)
-BodyArea.Position, BodyArea.Size, BodyArea.BackgroundTransparency, BodyArea.ZIndex = UDim2.fromOffset(6, 72), UDim2.new(1, -12, 1, -78), 1, 20
+BodyArea.Name, BodyArea.Position, BodyArea.Size, BodyArea.BackgroundTransparency, BodyArea.ZIndex = "BodyArea", UDim2.fromOffset(6, 72), UDim2.new(1, -12, 1, -78), 1, 70
 
 local Pages, TabButtons = {}, {}
 local function SwitchTab(active)
@@ -249,43 +267,40 @@ end
 HR.SwitchTab = SwitchTab
 
 for i, name in ipairs(Tabs) do
-	local p = Instance.new("Frame", BodyArea); p.Size, p.BackgroundTransparency, p.Visible = UDim2.new(1,0,1,0), 1, (i == 1); Pages[name] = p
-	local b = Instance.new("TextButton", TabBar); b.Size, b.Text = UDim2.new(1/#Tabs, -3.5, 0, 22), name
-	b.BackgroundColor3 = (i == 1) and Theme.Primary or Theme.Card; b.TextColor3, b.Font, b.TextSize = Color3.new(1,1,1), Enum.Font.GothamBlack, 8.5
+	local p = Instance.new("Frame", BodyArea); p.Size, p.BackgroundTransparency, p.Visible, p.ZIndex = UDim2.new(1, 0, 1, 0), 1, (i == 1), 72; Pages[name] = p
+	local b = Instance.new("TextButton", TabBar); b.Name, b.Size, b.Text = "Tab_" .. name, UDim2.new(1 / #Tabs, -3.5, 0, 22), name
+	b.BackgroundColor3 = (i == 1) and Theme.Primary or Theme.Card; b.TextColor3, b.Font, b.TextSize, b.ZIndex = Color3.new(1, 1, 1), Enum.Font.GothamBlack, 8.5, 82
 	HR.AddCorner(b, 5); TabButtons[name] = b; b.MouseButton1Click:Connect(function() SwitchTab(name) end)
 end
 
-for _, tname in ipairs({"SETTINGS", "INFO"}) do
-	local lbl = Instance.new("TextLabel", Pages[tname]); lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.new(1,0,1,0), Theme.Panel, 0.55
-	lbl.TextColor3, lbl.Font, lbl.TextSize, lbl.TextWrapped = Theme.Text, Enum.Font.GothamBold, 11.5, true; HR.AddCorner(lbl, 8)
-	lbl.Text = (tname == "INFO") and ("Owner: " .. HR.OwnerUsername .. "\nGitHub: stehreem946-cell\nInstagram: @Hamza_bbu_001\nDiscord: ilovesab0096") or (tname .. " • HAMZA RECHAT")
-end
-
 HR.MainFrame, HR.ToggleBtn, HR.Inner, HR.HeaderBar, HR.BrandLbl, HR.Pages, HR.GlowStroke = MainFrame, ToggleBtn, Inner, HeaderBar, BrandLbl, Pages, glowStroke
---// HAMZA RECHAT | PART 6: Telemetry & Snow Controls
+--// HAMZA RECHAT | PART 6: Telemetry & Snow Controls (ZIndex 12)
 local Telemetry = Instance.new("TextLabel", HR.HeaderBar)
 Telemetry.AnchorPoint, Telemetry.Position, Telemetry.Size = Vector2.new(1, 0.5), UDim2.new(1, -64, 0.5, 0), UDim2.fromOffset(96, 20)
 Telemetry.BackgroundColor3, Telemetry.Text, Telemetry.TextColor3 = Color3.fromRGB(32, 12, 18), "🎄 60 FPS", Color3.fromRGB(255, 220, 228)
-Telemetry.Font, Telemetry.TextSize, Telemetry.ZIndex = Enum.Font.Code, 9.5, 17; HR.AddCorner(Telemetry, 5)
+Telemetry.Font, Telemetry.TextSize, Telemetry.ZIndex = Enum.Font.Code, 9.5, 86; HR.AddCorner(Telemetry, 5)
 
-local SnowLayer = Instance.new("Frame", HR.Inner); SnowLayer.Size, SnowLayer.BackgroundTransparency, SnowLayer.ZIndex = UDim2.new(1,0,1,0), 1, 35
+local SnowLayer = Instance.new("Frame", HR.Inner)
+SnowLayer.Name, SnowLayer.Size, SnowLayer.BackgroundTransparency, SnowLayer.ZIndex = "SnowLayer", UDim2.new(1, 0, 1, 0), 1, 12
 local snowOn, rng = true, Random.new(os.clock() * 10000)
 local flakes = {}
 for i = 1, 36 do
-	local f = Instance.new("Frame", SnowLayer); f.Size = UDim2.fromOffset(3, 3); f.BackgroundColor3 = Color3.new(1,1,1)
-	f.BackgroundTransparency, f.BorderSizePixel, f.ZIndex = 0.45, 0, 36; HR.AddCorner(f, 2)
-	table.insert(flakes, {f, rng:NextNumber(0.01,0.99), rng:NextNumber(0,1), rng:NextNumber(0.08,0.22)})
+	local f = Instance.new("Frame", SnowLayer); f.Size = UDim2.fromOffset(3, 3); f.BackgroundColor3 = Color3.new(1, 1, 1)
+	f.BackgroundTransparency, f.BorderSizePixel, f.ZIndex = 0.5, 0, 12; HR.AddCorner(f, 2)
+	table.insert(flakes, {f, rng:NextNumber(0.01, 0.99), rng:NextNumber(0, 1), rng:NextNumber(0.08, 0.22)})
 end
+
 local SnowBtn = Instance.new("TextButton", HR.HeaderBar)
 SnowBtn.AnchorPoint, SnowBtn.Position, SnowBtn.Size = Vector2.new(1, 0.5), UDim2.new(1, -35, 0.5, 0), UDim2.fromOffset(22, 22)
-SnowBtn.BackgroundColor3, SnowBtn.Text, SnowBtn.TextColor3, SnowBtn.Font, SnowBtn.TextSize, SnowBtn.ZIndex = HR.Theme.Primary, "❄", Color3.new(1,1,1), Enum.Font.GothamBold, 11, 17; HR.AddCorner(SnowBtn, 5)
+SnowBtn.BackgroundColor3, SnowBtn.Text, SnowBtn.TextColor3 = HR.Theme.Primary, "❄", Color3.new(1, 1, 1)
+SnowBtn.Font, SnowBtn.TextSize, SnowBtn.ZIndex = Enum.Font.GothamBold, 11, 86; HR.AddCorner(SnowBtn, 5)
 SnowBtn.MouseButton1Click:Connect(function() snowOn = not snowOn; SnowLayer.Visible = snowOn end)
 HR.FxState = {Telemetry = Telemetry, flakes = flakes, rng = rng, snowOn = function() return snowOn end}
 --// HAMZA RECHAT | PART 7: Background Accent
 local YearLbl = Instance.new("TextLabel", HR.Inner)
 YearLbl.AnchorPoint, YearLbl.Position, YearLbl.Size = Vector2.new(0.5, 0.56), UDim2.new(0.5, 0, 0.56, 0), UDim2.new(1, -12, 0, 130)
 YearLbl.BackgroundTransparency, YearLbl.Text, YearLbl.TextColor3 = 1, "2027", Color3.fromRGB(255, 240, 245)
-YearLbl.TextTransparency, YearLbl.Font, YearLbl.TextSize, YearLbl.ZIndex = 0.85, Enum.Font.GothamBlack, 118, 2
+YearLbl.TextTransparency, YearLbl.Font, YearLbl.TextSize, YearLbl.ZIndex = 0.85, Enum.Font.GothamBlack, 118, 13
 --// HAMZA RECHAT | PART 8: Title Caps (JIGRI = 7) & Sync Core
 local OWNER, ARCH_TITLE = HR.OwnerUsername, HR.ArchitectTitle
 HR.RemoteTitles, HR.UnlockedTitles, HR.RemoteEffects, HR.MutedUsers, HR.TitleHooks, HR.TitleHolders = {}, {}, {}, {}, {}, {}
@@ -313,18 +328,26 @@ HR.RegisterTitleHolder = function(title, username, expiresAt)
 	if not active[k] and count >= cap then return false end
 	active[k] = expiresAt or (os.time() + 12 * 3600); HR.TitleHolders[title] = active; return true
 end
+HR.HasTitleAccess = function(username, title)
+	if not title or title == "Member" then return true end
+	local k = string.lower(username or "")
+	if k == string.lower(OWNER) then return true end
+	if not HR.SpecialTitleSet[title] then return true end
+	return HR.UnlockedTitles[k] and HR.UnlockedTitles[k][title] == true
+end
 HR.GetPlayerTitle = function(username)
 	local k = string.lower(username or "")
 	if k == string.lower(OWNER) then return HR.CurrentTitle or ARCH_TITLE end
-	if HR.RemoteTitles[k] then return HR.RemoteTitles[k] end
-	if k == string.lower(HR.LocalPlayer.Name) then return HR.CurrentTitle or "Member" end
+	local assigned = HR.RemoteTitles[k]
+	if assigned and HR.HasTitleAccess(username, assigned) then return assigned end
+	if k == string.lower(HR.LocalPlayer.Name) and HR.HasTitleAccess(username, HR.CurrentTitle) then return HR.CurrentTitle end
 	return "Member"
 end
 HR.RefreshAllTitleViews = function() for _, fn in ipairs(HR.TitleHooks) do pcall(fn) end end
 HR.IsUserMuted = function(u) return HR.MutedUsers[string.lower(u or "")] == true end
 --// HAMZA RECHAT | PART 9: Architect Commands
 local Players, TextChatService = HR.Players, HR.TextChatService
-local VALID_MODES = {PRISM=true,GOD_AURA=true,INFERNO=true,ECLIPSE=true,VOID_PULSE=true,SOLAR_CROWN=true,GLITCH=true,RGB_OFF=true,BLOOD_NOVA=true}
+local VALID_MODES = {PRISM=true,GOD_AURA=true,INFERNO=true,ECLIPSE=true,VOID_PULSE=true,SOLAR_CROWN=true,BLOOD_NOVA=true,GLITCH=true,RGB_OFF=true}
 local function FindPlayer(q)
 	if not q then return nil end; q = string.lower(q)
 	for _, p in ipairs(Players:GetPlayers()) do if string.lower(p.Name)==q or string.find(string.lower(p.Name),q,1,true) then return p end end
@@ -373,27 +396,28 @@ HR.ContextMenu = Menu
 --// HAMZA RECHAT | PART 11: CHAT & GLOBAL Feeds
 local MAX_LEN, Theme = 340, HR.Theme
 local function BuildFeed(parent, tag)
-	local scroll = Instance.new("ScrollingFrame", parent); scroll.Size, scroll.BackgroundColor3, scroll.BackgroundTransparency = UDim2.new(1,0,1,-38), Theme.Panel, 0.58
-	scroll.AutomaticCanvasSize, scroll.ScrollBarThickness, scroll.ZIndex = Enum.AutomaticSize.Y, 3, 23; HR.AddCorner(scroll, 7)
+	local scroll = Instance.new("ScrollingFrame", parent); scroll.Size, scroll.BackgroundColor3, scroll.BackgroundTransparency = UDim2.new(1,0,1,-38), Theme.Panel, 0.55
+	scroll.AutomaticCanvasSize, scroll.ScrollBarThickness, scroll.ZIndex = Enum.AutomaticSize.Y, 3, 73; HR.AddCorner(scroll, 7)
 	Instance.new("UIListLayout", scroll).Padding = UDim.new(0, 5)
-	local inputWrap = Instance.new("Frame", parent); inputWrap.Size, inputWrap.Position, inputWrap.BackgroundColor3, inputWrap.ZIndex = UDim2.new(1,0,0,32), UDim2.new(0,0,1,-32), Theme.Card, 24; HR.AddCorner(inputWrap, 7)
+	local inputWrap = Instance.new("Frame", parent); inputWrap.Size, inputWrap.Position, inputWrap.BackgroundColor3, inputWrap.ZIndex = UDim2.new(1,0,0,32), UDim2.new(0,0,1,-32), Theme.Card, 74; HR.AddCorner(inputWrap, 7)
 	local box = Instance.new("TextBox", inputWrap); box.Size, box.Position, box.BackgroundTransparency = UDim2.new(1,-108,1,0), UDim2.fromOffset(6,0), 1
-	box.PlaceholderText, box.Text, box.TextColor3, box.ClearTextOnFocus = "Message " .. tag .. "...", "", Color3.new(1,1,1), false; box.Font, box.TextSize, box.TextXAlignment = Enum.Font.Gotham, 11, Enum.TextXAlignment.Left
+	box.PlaceholderText, box.Text, box.TextColor3, box.ClearTextOnFocus = "Message " .. tag .. "...", "", Color3.new(1,1,1), false; box.Font, box.TextSize, box.TextXAlignment, box.ZIndex = Enum.Font.Gotham, 10.5, Enum.TextXAlignment.Left, 75
 	local counter = Instance.new("TextLabel", inputWrap); counter.Size, counter.Position, counter.BackgroundTransparency = UDim2.fromOffset(44, 32), UDim2.new(1,-100,0,0), 1
-	counter.Text, counter.TextColor3, counter.Font, counter.TextSize = "0/"..MAX_LEN, Color3.fromRGB(220,180,190), Enum.Font.Gotham, 9
+	counter.Text, counter.TextColor3, counter.Font, counter.TextSize, counter.ZIndex = "0/"..MAX_LEN, Color3.fromRGB(220,180,190), Enum.Font.Gotham, 9, 75
 	local send = Instance.new("TextButton", inputWrap); send.Size, send.Position, send.Text = UDim2.fromOffset(52,26), UDim2.new(1,-55,0.5,-13), "SEND"
-	send.BackgroundColor3, send.TextColor3, send.Font, send.TextSize = Theme.Primary, Color3.new(1,1,1), Enum.Font.GothamBlack, 10; HR.AddCorner(send, 6)
+	send.BackgroundColor3, send.TextColor3, send.Font, send.TextSize, send.ZIndex = Theme.Primary, Color3.new(1,1,1), Enum.Font.GothamBlack, 10, 76; HR.AddCorner(send, 6)
 	box:GetPropertyChangedSignal("Text"):Connect(function() if #box.Text > MAX_LEN then box.Text = string.sub(box.Text,1,MAX_LEN) end; counter.Text = #box.Text.."/"..MAX_LEN end)
 	local function Push(author, msg, mine)
 		if HR.IsUserMuted(author) then return end
-		local row = Instance.new("TextButton", scroll); row.Size, row.AutomaticSize, row.BackgroundTransparency, row.Text = UDim2.new(1,0,0,0), Enum.AutomaticSize.Y, 1, ""
-		local card = Instance.new("Frame", row); card.AutomaticSize, card.Position = Enum.AutomaticSize.XY, UDim2.new(mine and 1 or 0,0,0,0)
+		local row = Instance.new("TextButton", scroll); row.Size, row.AutomaticSize, row.BackgroundTransparency, row.Text, row.ZIndex = UDim2.new(1,0,0,0), Enum.AutomaticSize.Y, 1, "", 74
+		local card = Instance.new("Frame", row); card.AutomaticSize, card.Position, card.ZIndex = Enum.AutomaticSize.XY, UDim2.new(mine and 1 or 0,0,0,0), 74
 		if mine then card.AnchorPoint = Vector2.new(1,0) end
 		card.BackgroundColor3 = mine and Color3.fromRGB(115,22,40) or Theme.Card; HR.AddCorner(card, 8)
-		local lbl = Instance.new("TextLabel", card); lbl.AutomaticSize, lbl.BackgroundTransparency, lbl.RichText = Enum.AutomaticSize.XY, 1, true
-		lbl.TextColor3, lbl.Font, lbl.TextSize = Color3.new(1,1,1), Enum.Font.Gotham, 11
+		local pad = Instance.new("UIPadding", card); pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(0,8), UDim.new(0,8), UDim.new(0,5), UDim.new(0,5)
+		local lbl = Instance.new("TextLabel", card); lbl.AutomaticSize, lbl.BackgroundTransparency, lbl.RichText, lbl.ZIndex = Enum.AutomaticSize.XY, 1, true, 75
+		lbl.TextColor3, lbl.Font, lbl.TextSize = Color3.new(1,1,1), Enum.Font.Gotham, 10.5
 		local state = {msg = msg}
-		local function refresh() if lbl.Parent then lbl.Text = string.format('<font color="#facc15">[%s]</font> <b>%s</b>\n%s', HR.GetPlayerTitle(author), author, state.msg) end end
+		local function refresh() if lbl.Parent then local fx = HR.RemoteEffects[string.lower(author)]; lbl.Text = string.format('<font color="#facc15">[%s%s]</font> <b>%s</b>\n%s', HR.GetPlayerTitle(author), fx and (" • "..fx) or "", author, state.msg) end end
 		refresh(); table.insert(HR.TitleHooks, refresh)
 		row.MouseButton1Click:Connect(function()
 			HR.MenuState.activeBubble = {label = lbl, author = author, row = row, msg = state.msg, refresh = function() state.msg = HR.MenuState.activeBubble.msg; refresh() end}
@@ -402,7 +426,7 @@ local function BuildFeed(parent, tag)
 			HR.ContextMenu.Position = UDim2.fromOffset(math.clamp(m.X,10,900), math.clamp(m.Y,10,500)); HR.ContextMenu.Visible = true
 		end)
 	end
-	Push(HR.OwnerUsername, "Welcome to " .. tag .. " feed.", false)
+	Push(HR.OwnerUsername, tag .. " feed ready.", false)
 	local function Send()
 		if box.Text == "" then return end
 		if HR.HandleArchitectCommand(box.Text) then box.Text = ""; counter.Text = "0/"..MAX_LEN; return end
@@ -413,24 +437,24 @@ end
 BuildFeed(HR.Pages["CHAT"], "CHAT"); BuildFeed(HR.Pages["GLOBAL"], "GLOBAL")
 --// HAMZA RECHAT | PART 12: SERVER Tab
 local Theme, ServerPage = HR.Theme, HR.Pages["SERVER"]
-local sTop = Instance.new("Frame", ServerPage); sTop.Size, sTop.BackgroundColor3, sTop.BackgroundTransparency = UDim2.new(1,0,0,28), Theme.Panel, 0.25; HR.AddCorner(sTop, 6)
-local sCount = Instance.new("TextLabel", sTop); sCount.Position, sCount.Size, sCount.BackgroundTransparency = UDim2.fromOffset(8,0), UDim2.new(1,-238,1,0), 1
+local sTop = Instance.new("Frame", ServerPage); sTop.Size, sTop.BackgroundColor3, sTop.BackgroundTransparency, sTop.ZIndex = UDim2.new(1,0,0,28), Theme.Panel, 0.25, 73; HR.AddCorner(sTop, 6)
+local sCount = Instance.new("TextLabel", sTop); sCount.Position, sCount.Size, sCount.BackgroundTransparency, sCount.ZIndex = UDim2.fromOffset(8,0), UDim2.new(1,-238,1,0), 1, 74
 sCount.Text, sCount.TextColor3, sCount.Font, sCount.TextSize, sCount.TextXAlignment = "PLAYERS: 0", Theme.Text, Enum.Font.GothamBlack, 10, Enum.TextXAlignment.Left
 local function MakeTopBtn(text, ox, w, col)
 	local b = Instance.new("TextButton", sTop); b.AnchorPoint, b.Position, b.Size = Vector2.new(1,0.5), UDim2.new(1,ox,0.5,0), UDim2.fromOffset(w,20)
-	b.BackgroundColor3, b.Text, b.TextColor3, b.Font, b.TextSize = col, text, Color3.new(1,1,1), Enum.Font.GothamBold, 8.5; HR.AddCorner(b, 5); return b
+	b.BackgroundColor3, b.Text, b.TextColor3, b.Font, b.TextSize, b.ZIndex = col, text, Color3.new(1,1,1), Enum.Font.GothamBold, 8.5, 74; HR.AddCorner(b, 5); return b
 end
 local sRejoin, sRefresh = MakeTopBtn("REJOIN",-64,56,Color3.fromRGB(22,163,74)), MakeTopBtn("REFRESH",-5,56,Theme.Primary)
 local sScroll = Instance.new("ScrollingFrame", ServerPage); sScroll.Position, sScroll.Size = UDim2.fromOffset(0,32), UDim2.new(1,0,1,-32)
-sScroll.BackgroundColor3, sScroll.BackgroundTransparency, sScroll.AutomaticCanvasSize = Theme.Panel, 0.55, Enum.AutomaticSize.Y; HR.AddCorner(sScroll, 7)
+sScroll.BackgroundColor3, sScroll.BackgroundTransparency, sScroll.AutomaticCanvasSize, sScroll.ZIndex = Theme.Panel, 0.55, Enum.AutomaticSize.Y, 73; HR.AddCorner(sScroll, 7)
 Instance.new("UIListLayout", sScroll).Padding = UDim.new(0, 5)
 local function RefreshServer()
 	for _, c in ipairs(sScroll:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
 	local list = HR.Players:GetPlayers()
 	sCount.Text = string.format("PLAYERS: %d", #list)
 	for i, plr in ipairs(list) do
-		local card = Instance.new("Frame", sScroll); card.Size, card.BackgroundColor3, card.BackgroundTransparency = UDim2.new(1,-6,0,40), Theme.Card, 0.25; HR.AddCorner(card, 7)
-		local nl = Instance.new("TextLabel", card); nl.Position, nl.Size, nl.BackgroundTransparency = UDim2.fromOffset(10,4), UDim2.new(1,-20,0,18), 1
+		local card = Instance.new("Frame", sScroll); card.Size, card.BackgroundColor3, card.BackgroundTransparency, card.ZIndex = UDim2.new(1,-6,0,40), Theme.Card, 0.25, 74; HR.AddCorner(card, 7)
+		local nl = Instance.new("TextLabel", card); nl.Position, nl.Size, nl.BackgroundTransparency, nl.ZIndex = UDim2.fromOffset(10,4), UDim2.new(1,-20,0,18), 1, 75
 		nl.Text, nl.TextColor3, nl.Font, nl.TextSize, nl.TextXAlignment = string.format("#%d %s (@%s) [%s]", i, plr.DisplayName, plr.Name, HR.GetPlayerTitle(plr.Name)), Theme.Text, Enum.Font.GothamBold, 10.5, Enum.TextXAlignment.Left
 	end
 end
@@ -438,33 +462,34 @@ sRejoin.MouseButton1Click:Connect(function() pcall(function() HR.TeleportService
 sRefresh.MouseButton1Click:Connect(RefreshServer); HR.Players.PlayerAdded:Connect(RefreshServer); HR.Players.PlayerRemoving:Connect(RefreshServer); RefreshServer()
 --// HAMZA RECHAT | PART 13: DM Tab
 local Theme, DmPage = HR.Theme, HR.Pages["DM"]
-local sc = Instance.new("ScrollingFrame", DmPage); sc.Size, sc.BackgroundColor3, sc.BackgroundTransparency = UDim2.new(1,0,1,-38), Theme.Panel, 0.5; sc.AutomaticCanvasSize = Enum.AutomaticSize.Y; HR.AddCorner(sc, 7)
+local sc = Instance.new("ScrollingFrame", DmPage); sc.Size, sc.BackgroundColor3, sc.BackgroundTransparency, sc.ZIndex = UDim2.new(1,0,1,-38), Theme.Panel, 0.5, 73; sc.AutomaticCanvasSize = Enum.AutomaticSize.Y; HR.AddCorner(sc, 7)
 Instance.new("UIListLayout", sc).Padding = UDim.new(0, 4)
-local box = Instance.new("TextBox", DmPage); box.Size, box.Position = UDim2.new(1,-62,0,32), UDim2.new(0,0,1,-32); box.BackgroundColor3, box.TextColor3, box.PlaceholderText = Theme.Card, Color3.new(1,1,1), "DM..."; box.ClearTextOnFocus = false; HR.AddCorner(box, 6)
-local send = Instance.new("TextButton", DmPage); send.Size, send.Position, send.Text = UDim2.fromOffset(58,32), UDim2.new(1,-58,1,-32), "SEND"; send.BackgroundColor3, send.TextColor3 = Theme.Primary, Color3.new(1,1,1); HR.AddCorner(send, 6)
+local box = Instance.new("TextBox", DmPage); box.Size, box.Position = UDim2.new(1,-62,0,32), UDim2.new(0,0,1,-32); box.BackgroundColor3, box.TextColor3, box.PlaceholderText, box.ZIndex = Theme.Card, Color3.new(1,1,1), "DM...", 74; box.ClearTextOnFocus = false; HR.AddCorner(box, 6)
+local send = Instance.new("TextButton", DmPage); send.Size, send.Position, send.Text, send.ZIndex = UDim2.fromOffset(58,32), UDim2.new(1,-58,1,-32), "SEND", 75; send.BackgroundColor3, send.TextColor3 = Theme.Primary, Color3.new(1,1,1); HR.AddCorner(send, 6)
 send.MouseButton1Click:Connect(function()
 	if box.Text == "" then return end
-	local l = Instance.new("TextLabel", sc); l.Size, l.AutomaticSize, l.BackgroundColor3, l.TextColor3, l.RichText = UDim2.new(1,-8,0,0), Enum.AutomaticSize.Y, Theme.Card, Color3.new(1,1,1), true; HR.AddCorner(l, 6)
+	local l = Instance.new("TextLabel", sc); l.Size, l.AutomaticSize, l.BackgroundColor3, l.TextColor3, l.RichText, l.ZIndex = UDim2.new(1,-8,0,0), Enum.AutomaticSize.Y, Theme.Card, Color3.new(1,1,1), true, 74; HR.AddCorner(l, 6)
 	l.Text = string.format('<font color="#facc15">[%s]</font> <b>%s</b>: %s', HR.GetPlayerTitle(HR.LocalPlayer.Name), HR.LocalPlayer.Name, box.Text); box.Text = ""
 end)
---// HAMZA RECHAT | PART 14: TITLES Tab & Codes
+--// HAMZA RECHAT | PART 14: TITLES Tab, Codes & SETTINGS/INFO
 local Theme, ARCH_TITLE = HR.Theme, HR.ArchitectTitle
 local isArch = HR.IsArchitectAccount()
 local p = HR.Pages["TITLES"]
-local sc = Instance.new("ScrollingFrame", p); sc.Size, sc.BackgroundColor3, sc.BackgroundTransparency = UDim2.new(1,0,1,-86), Theme.Panel, 0.45; sc.AutomaticCanvasSize = Enum.AutomaticSize.Y; HR.AddCorner(sc, 6)
+local sc = Instance.new("ScrollingFrame", p); sc.Size, sc.BackgroundColor3, sc.BackgroundTransparency, sc.ZIndex = UDim2.new(1,0,1,-86), Theme.Panel, 0.45, 73; sc.AutomaticCanvasSize = Enum.AutomaticSize.Y; HR.AddCorner(sc, 6)
 Instance.new("UIListLayout", sc).Padding = UDim.new(0, 4)
-local codeRow = Instance.new("Frame", p); codeRow.AnchorPoint, codeRow.Position, codeRow.Size = Vector2.new(0,1), UDim2.new(0,0,1,-50), UDim2.new(1,0,0,32); codeRow.BackgroundColor3, codeRow.BackgroundTransparency = Theme.Panel, 0.25; HR.AddCorner(codeRow, 6)
-local codeBox = Instance.new("TextBox", codeRow); codeBox.Size, codeBox.Position = UDim2.new(1,-108,1,-6), UDim2.fromOffset(4,3); codeBox.BackgroundColor3, codeBox.PlaceholderText, codeBox.Text = Theme.Card, "10-char code...", ""; codeBox.TextColor3, codeBox.Font, codeBox.TextSize, codeBox.ClearTextOnFocus = Color3.new(1,1,1), Enum.Font.GothamBold, 10, false; HR.AddCorner(codeBox, 5)
-local redeemBtn = Instance.new("TextButton", codeRow); redeemBtn.AnchorPoint, redeemBtn.Position, redeemBtn.Size = Vector2.new(1,0.5), UDim2.new(1,-4,0.5,0), UDim2.fromOffset(98,26); redeemBtn.BackgroundColor3, redeemBtn.Text, redeemBtn.TextColor3, redeemBtn.Font, redeemBtn.TextSize = Theme.Primary, "UNLOCK", Color3.new(1,1,1), Enum.Font.GothamBlack, 9.5; HR.AddCorner(redeemBtn, 5)
+local codeRow = Instance.new("Frame", p); codeRow.AnchorPoint, codeRow.Position, codeRow.Size = Vector2.new(0,1), UDim2.new(0,0,1,-50), UDim2.new(1,0,0,32); codeRow.BackgroundColor3, codeRow.BackgroundTransparency, codeRow.ZIndex = Theme.Panel, 0.25, 74; HR.AddCorner(codeRow, 6)
+local codeBox = Instance.new("TextBox", codeRow); codeBox.Size, codeBox.Position = UDim2.new(1,-108,1,-6), UDim2.fromOffset(4,3); codeBox.BackgroundColor3, codeBox.PlaceholderText, codeBox.Text, codeBox.ZIndex = Theme.Card, "10-char code...", "", 75; codeBox.TextColor3, codeBox.Font, codeBox.TextSize, codeBox.ClearTextOnFocus = Color3.new(1,1,1), Enum.Font.GothamBold, 10, false; HR.AddCorner(codeBox, 5)
+local redeemBtn = Instance.new("TextButton", codeRow); redeemBtn.AnchorPoint, redeemBtn.Position, redeemBtn.Size = Vector2.new(1,0.5), UDim2.new(1,-4,0.5,0), UDim2.fromOffset(98,26); redeemBtn.BackgroundColor3, redeemBtn.Text, redeemBtn.TextColor3, redeemBtn.Font, redeemBtn.TextSize, redeemBtn.ZIndex = Theme.Primary, "UNLOCK", Color3.new(1,1,1), Enum.Font.GothamBlack, 9.5, 76; HR.AddCorner(redeemBtn, 5)
 local SpecialCodes = {LONEL12H00="LONELY💔", KING12H001="KING👑", JIGRI12H13="<={JIGRI💗}=>"}
 local UsedCodes = HR.LoadJSON("HamzaRechat_UsedCodes.json") or {}
 for _, t in ipairs({ARCH_TITLE, "<={JIGRI💗}=>", "KING👑", "LONELY💔", "OG", "VIP", "PREMIUM", "Member"}) do
-	local b = Instance.new("TextButton", sc); b.Size, b.Text = UDim2.new(1,-6,0,28), t; b.BackgroundColor3, b.TextColor3 = Theme.Card, Color3.new(1,1,1); HR.AddCorner(b, 6)
+	local b = Instance.new("TextButton", sc); b.Size, b.Text, b.ZIndex = UDim2.new(1,-6,0,28), t, 74; b.BackgroundColor3, b.TextColor3 = Theme.Card, Color3.new(1,1,1); HR.AddCorner(b, 6)
 	b.MouseButton1Click:Connect(function()
 		if not isArch and HR.SpecialTitleSet[t] then
 			local u = HR.UnlockedTitles[string.lower(HR.LocalPlayer.Name)]
 			if not (u and u[t]) then return end
 		end
+		if HR.SpecialTitleSet[t] and not HR.RegisterTitleHolder(t, HR.LocalPlayer.Name, os.time() + 12*3600) then return end
 		HR.CurrentTitle = t; HR.RemoteTitles[string.lower(HR.LocalPlayer.Name)] = t; HR.RefreshAllTitleViews()
 	end)
 end
@@ -476,29 +501,37 @@ redeemBtn.MouseButton1Click:Connect(function()
 	HR.UnlockedTitles[string.lower(HR.LocalPlayer.Name)] = {[target]=true}
 	HR.CurrentTitle = target; codeBox.Text = ""; HR.RefreshAllTitleViews()
 end)
+for _, n in ipairs({"SETTINGS", "INFO"}) do
+	local l = Instance.new("TextLabel", HR.Pages[n]); l.Size, l.BackgroundColor3, l.TextColor3, l.ZIndex = UDim2.new(1,0,1,0), Theme.Panel, Theme.Text, 74
+	l.Font, l.TextSize = Enum.Font.GothamBold, 11.5
+	l.Text = (n == "INFO") and ("Owner: " .. HR.OwnerUsername .. "\nGitHub: stehreem946-cell") or ("FX: " .. HR.ArchitectTitleFXMode .. " • RightShift Toggle"); HR.AddCorner(l, 8)
+end
 HR.TitlesPage = p
---// HAMZA RECHAT | PART 15: Architect FX Switcher & Master Render Loop
+--// HAMZA RECHAT | PART 15: Architect FX Switcher, Loader & Master Loop
 local Theme, isArch = HR.Theme, HR.IsArchitectAccount()
-local FXBar = Instance.new("Frame", HR.TitlesPage); FXBar.AnchorPoint, FXBar.Position, FXBar.Size = Vector2.new(0,1), UDim2.new(0,0,1,0), UDim2.new(1,0,0,44); FXBar.BackgroundColor3 = Theme.Panel; HR.AddCorner(FXBar, 7)
+local FXBar = Instance.new("Frame", HR.TitlesPage); FXBar.AnchorPoint, FXBar.Position, FXBar.Size = Vector2.new(0,1), UDim2.new(0,0,1,0), UDim2.new(1,0,0,44); FXBar.BackgroundColor3, FXBar.ZIndex = Theme.Panel, 76; HR.AddCorner(FXBar, 7)
 local Modes = {"PRISM","GOD_AURA","INFERNO","ECLIPSE","VOID_PULSE","SOLAR_CROWN","BLOOD_NOVA","GLITCH","RGB_OFF"}
 for i, m in ipairs(Modes) do
 	local b = Instance.new("TextButton", FXBar); b.Size, b.Position, b.Text = UDim2.new(1/#Modes,-3,0,22), UDim2.new((i-1)/#Modes,1.5,0,4), m:sub(1,4)
-	b.BackgroundColor3, b.TextColor3, b.Font, b.TextSize = (HR.ArchitectTitleFXMode==m) and Theme.Primary or Theme.Card, Color3.new(1,1,1), Enum.Font.GothamBlack, 7.5; HR.AddCorner(b, 4)
+	b.BackgroundColor3, b.TextColor3, b.Font, b.TextSize, b.ZIndex = (HR.ArchitectTitleFXMode==m) and Theme.Primary or Theme.Card, Color3.new(1,1,1), Enum.Font.GothamBlack, 7.5, 77; HR.AddCorner(b, 4)
 	b.MouseButton1Click:Connect(function() if isArch then HR.ArchitectTitleFXMode = m end end)
 end
 
 local t0, fx, ch, lf = os.clock(), HR.LoadFrame, HR.Chakra, HR.LoadExtras
-HR.TweenService:Create(ch.BarFill, TweenInfo.new(8, Enum.EasingStyle.Linear), {Size = UDim2.new(1,0,1,0)}):Play()
+HR.TweenService:Create(ch.BarFill, TweenInfo.new(6, Enum.EasingStyle.Linear), {Size = UDim2.new(1,0,1,0)}):Play()
 task.spawn(function()
 	while fx.Parent do
-		local e = os.clock() - t0; local pr = math.clamp(e / 8, 0, 1)
+		local e = os.clock() - t0; local pr = math.clamp(e / 6, 0, 1)
 		lf.PercentLbl.Text = string.format("%d%% • PHASE %d/4", math.floor(pr*100), math.clamp(math.floor(pr*4)+1,1,4))
-		lf.ScanLine.Position = UDim2.new(0, 0, (e*0.24)%1, 0)
 		lf.TelemetryLbl.Text = string.format("BLOOD_MOON // 0x%04X", HR.FxState.rng:NextInteger(0x1000, 0xFFFF))
-		ch.CenterH.Rotation = (e*35)%360
-		for _, c in ipairs(HR.LoadCurtains) do c[1].Position = UDim2.new(0.5+math.sin(e*c[5]+c[6])*0.08,0,c[3]+math.cos(e*c[5]*0.7+c[6])*0.04,0) end
+		for _, item in ipairs(ch.rings) do item[1].Rotation = (e * item[2]) % 360 end
+		ch.TickGroup.Rotation = (e * 13) % 360
+		ch.Diamond.Rotation = 45 - (e * 28) % 360
+		ch.Diamond2.Rotation = (e * 28) % 360
+		ch.CenterH.Rotation = (e * 35) % 360
+		for _, c in ipairs(HR.LoadCurtains) do c[1].Position = UDim2.new(0.5+math.sin(e*0.6+c[5])*0.06,0,c[3]+math.cos(e*0.4+c[5])*0.03,0) end
 		for _, cols in ipairs(HR.EqBanks) do for _, col in ipairs(cols) do col.fill.Size = UDim2.new(1,0,0.18+0.78*math.abs(math.sin(e*5.4+col.phase)),0) end end
-		if e >= 8 then break end
+		if e >= 6 then break end
 		HR.RunService.RenderStepped:Wait()
 	end
 	lf.FlashOverlay.BackgroundTransparency = 0.18; HR.TweenService:Create(lf.FlashOverlay, TweenInfo.new(0.35), {BackgroundTransparency = 1}):Play()
