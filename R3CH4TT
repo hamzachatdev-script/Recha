@@ -1,9 +1,10 @@
+-- PART 1: Clipboard & Executor Safety
 pcall(function()
 	local g = (getgenv and getgenv()) or _G
 	g.setclipboard = g.setclipboard or function() end
 	g.toclipboard = g.toclipboard or g.setclipboard
 end)
-
+-- PART 2: Services & Core HR Table
 local Players, TweenService, RunService = game:GetService("Players"), game:GetService("TweenService"), game:GetService("RunService")
 local UserInputService, HttpService = game:GetService("UserInputService"), game:GetService("HttpService")
 local TeleportService, TextChatService = game:GetService("TeleportService"), game:GetService("TextChatService")
@@ -21,7 +22,7 @@ HR = HR or {
 	CurrentTitle=(LocalPlayer.Name==OWNER) and ARCH_TITLE or "Member"
 }
 HR.Theme = {Primary=Color3.fromRGB(225,34,52), Bg=Color3.fromRGB(11,7,12), Panel=Color3.fromRGB(20,11,18), Card=Color3.fromRGB(29,15,24), Text=Color3.fromRGB(255,242,246), Stroke=Color3.fromRGB(220,32,50)}
-
+-- PART 3: ScreenGui & UI Helpers
 local gp = (gethui and gethui()) or game:GetService("CoreGui")
 if gp:FindFirstChild("HamzaRechatUI") then gp.HamzaRechatUI:Destroy() end
 local sg = Instance.new("ScreenGui"); sg.Name, sg.ResetOnSpawn, sg.IgnoreGuiInset, sg.DisplayOrder, sg.Parent = "HamzaRechatUI", false, true, 999999, gp; HR.ScreenGui = sg
@@ -31,6 +32,7 @@ HR.AddStroke = function(o,col,t,a) local s=Instance.new("UIStroke"); s.Color,s.T
 HR.SaveJSON = function(f,t) if writefile then pcall(function() writefile(f,HttpService:JSONEncode(t)) end) end end
 HR.LoadJSON = function(f) if isfile and readfile and isfile(f) then local ok,d=pcall(function() return HttpService:JSONDecode(readfile(f)) end); if ok and type(d)=="table" then return d end end end
 HR.Hex = function(c) return string.format("#%02X%02X%02X",math.clamp(math.floor(c.R*255),0,255),math.clamp(math.floor(c.G*255),0,255),math.clamp(math.floor(c.B*255),0,255)) end
+-- PART 4: Architect Permissions, Sync & Styled Text
 do
 	local OWNER, ARCH_TITLE, LP = HR.OwnerUsername, HR.ArchitectTitle, HR.LocalPlayer
 	HR.RemoteTitles, HR.UnlockedTitles, HR.RemoteEffects, HR.MutedUsers, HR.TitleHooks, HR.TitleHolders = {}, {}, {}, {}, {}, {}
@@ -87,6 +89,7 @@ do
 		end; return "<b>"..table.concat(out).."</b>"
 	end
 end
+-- PART 5: Avatar Cache & Loader Frame
 do
 	local cache={}
 	HR.ApplyAvatar = function(img,uid,uname)
@@ -105,6 +108,7 @@ do
 	local modCard=Instance.new("Frame",lf); modCard.Position,modCard.Size,modCard.ZIndex=UDim2.new(0.03,0,0.14,0),UDim2.fromOffset(220,96),63; modCard.BackgroundColor3,modCard.BackgroundTransparency=Color3.fromRGB(18,5,12),0.22; HR.AddCorner(modCard,8); HR.AddStroke(modCard,Color3.fromRGB(255,65,95),1.1,0.35)
 	local modLbl=Instance.new("TextLabel",modCard); modLbl.Size,modLbl.Position,modLbl.BackgroundTransparency,modLbl.TextXAlignment,modLbl.TextYAlignment,modLbl.Font,modLbl.TextSize,modLbl.TextColor3,modLbl.ZIndex=UDim2.new(1,-12,1,-10),UDim2.fromOffset(6,5),1,Enum.TextXAlignment.Left,Enum.TextYAlignment.Top,Enum.Font.Code,9.2,Color3.fromRGB(255,210,222),64; modLbl.Text="MODULES SYNC\n• Titles: 20 Special\n• Avatars: Cached\n• JoinBot: Global/Chat"
 end
+-- PART 6: Animated Loader Rings & Telemetry
 do
 	local lf,ts,rs=HR.LoadFrame,HR.TweenService,HR.RunService
 	local tel=Instance.new("TextLabel",lf); tel.Position,tel.Size,tel.ZIndex=UDim2.new(0.03,0,0.04,0),UDim2.fromOffset(220,24),64; tel.BackgroundColor3,tel.Text,tel.TextColor3,tel.Font,tel.TextSize=Color3.fromRGB(20,5,11),"BLOOD_MOON // 0x0000",Color3.fromRGB(255,105,128),Enum.Font.Code,10.5; HR.AddCorner(tel,6)
@@ -138,6 +142,7 @@ do
 	task.spawn(function() Build(rings[1][1],0.8); Build(rings[2][1],0.9); task.wait(1.4); log.Text="[OK] Chakra: 2/6 Rings"; Build(tkG,0.8); Build(rings[3][1],0.85); task.wait(1.5); log.Text="[OK] Chakra: 4/6 Rings"; Build(rings[4][1],0.8); Build(rings[5][1],0.8); task.wait(1.6); Build(rings[6][1],0.8); Build(hLbl,0.85) end)
 	task.spawn(function() while lf.Parent do local now=os.clock(); local e=now-t0; frames+=1; if (now-lastS)>=0.5 then fps=math.clamp(math.floor(frames/(now-lastS)),1,240); frames=0; lastS=now; pcall(function() ping=math.floor(HR.Stats.Network.ServerStatsItem["Data Ping"]:GetValue()); mem=math.floor(HR.Stats:GetTotalMemoryUsageMb()) end) end; local p=math.clamp(e/8,0,1); pct.Text=string.format("%d%% • PHASE %d/6",math.floor(p*100),math.clamp(math.floor(p*6)+1,1,6)); tel.Text=string.format("BLOOD_MOON // 0x%04X",rng:NextInteger(0x1000,0xFFFF)); sysPill.Text=string.format("FPS:%d • PING:%dms • MEM:%dMB",fps,ping,mem); scan.Position=UDim2.new(0,0,(e*0.18)%1,0); runeRing.Rotation=(e*-16)%360; orbitA.Rotation=(e*28)%360; spokes.Rotation=(e*-19)%360; local pu=(math.sin(e*3.6)+1)*0.5; coreGlow.Size=UDim2.fromOffset(108+pu*36,108+pu*36); for _,it in ipairs(rings) do it[1].Rotation=(e*it[2])%360 end; tkG.Rotation=(e*13)%360; if e>=8 then break end; rs.RenderStepped:Wait() end; fl.BackgroundTransparency=0.18; ts:Create(fl,TweenInfo.new(0.35),{BackgroundTransparency=1}):Play(); FinishLoad(); task.delay(0.4,function() if fl.Parent then fl:Destroy() end end) end)
 end
+-- PART 7: MainFrame, Toggle & 7-Tab Bar
 do
 	local T=HR.Theme
 	local tb=Instance.new("TextButton",HR.ScreenGui); tb.Size,tb.Position,tb.Text,tb.Visible,tb.Active,tb.Draggable,tb.ZIndex=UDim2.fromOffset(42,42),UDim2.new(0,12,0.5,-21),"HR",false,true,true,95; tb.BackgroundColor3,tb.TextColor3,tb.Font,tb.TextSize=T.Bg,T.Primary,Enum.Font.GothamBlack,14; HR.AddCorner(tb,21); HR.AddStroke(tb,T.Primary,1.8)
@@ -161,6 +166,7 @@ do
 	end
 	HR.MainFrame,HR.ToggleBtn,HR.Inner,HR.HeaderBar,HR.BrandLbl,HR.Pages,HR.SnowCaps,HR.GlowStroke=mf,tb,inF,hb,bl,Pages,Caps,gs
 end
+-- PART 8: Background Sky, Aurora & Fireworks
 do
 	local inF,rng=HR.Inner,Random.new(os.clock()*10000)
 	local sky=Instance.new("Frame",inF); sky.Size,sky.BorderSizePixel,sky.ZIndex=UDim2.new(1,0,1,0),0,1; sky.BackgroundColor3=Color3.new(1,1,1); local sg=Instance.new("UIGradient",sky); sg.Rotation=152; sg.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(88,12,42)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(115,18,92)),ColorSequenceKeypoint.new(1,Color3.fromRGB(10,24,58))})
@@ -174,6 +180,7 @@ do
 	local function Burst() local s=fxL.AbsoluteSize; if s.X<60 then return end; local cx,cy,col=rng:NextNumber(s.X*0.15,s.X*0.85),rng:NextNumber(s.Y*0.28,s.Y*0.82),pal[rng:NextInteger(1,#pal)]; for i=1,16 do local a=(i/16)*math.pi*2; local sp=Instance.new("Frame",fxL); sp.AnchorPoint,sp.Position,sp.Size,sp.Rotation,sp.ZIndex=Vector2.new(0.5,0.5),UDim2.fromOffset(cx,cy),UDim2.fromOffset(10,3),math.deg(a),10; sp.BackgroundColor3=col; HR.AddCorner(sp,2); HR.TweenService:Create(sp,TweenInfo.new(0.95,Enum.EasingStyle.Cubic,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(cx+math.cos(a)*76,cy+math.sin(a)*76+14),Size=UDim2.fromOffset(2,2),BackgroundTransparency=1}):Play(); task.delay(1,function() if sp.Parent then sp:Destroy() end end) end end
 	HR.BgFx={SkyGrad=sg,Curtains=Curtains,Stars=Stars,YearLbl=yr,BigBurst=Burst}
 end
+-- PART 9: Candy Border, Snow & Header FPS Pill
 do
 	local mf,inF,rng=HR.MainFrame,HR.Inner,Random.new(os.clock()*10000)
 	local CandyOff,CandyEd={},{}
@@ -188,6 +195,7 @@ do
 	sb.MouseButton1Click:Connect(function() SetSnow(not snowOn) end)
 	HR.FxState={CandyOffsets=CandyOff,flakes=flakes,rng=rng,snowOn=function() return snowOn end,SetSnow=SetSnow,burstOn=function() return burstOn end,SetBurst=function(v) burstOn=v end,candyOn=function() return candyOn end,SetCandy=function(v) candyOn=v; for _,e in ipairs(CandyEd) do e.Visible=v end end,Telemetry=tel}
 end
+-- PART 10: CHAT & GLOBAL Feeds + Context Menu
 do
 	local T,MAX=HR.Theme,340
 	local menu=Instance.new("Frame",HR.ScreenGui); menu.Size,menu.Visible,menu.ZIndex=UDim2.fromOffset(145,176),false,90; menu.BackgroundColor3=Color3.fromRGB(20,10,15); HR.AddCorner(menu,10); HR.AddStroke(menu,T.Primary,1.4); Instance.new("UIListLayout",menu).Padding=UDim.new(0,4)
@@ -213,17 +221,24 @@ do
 	end
 	Feed(HR.Pages["CHAT"],"CHAT"); Feed(HR.Pages["GLOBAL"],"GLOBAL")
 end
+-- PART 11: JoinBot (All Players + Bots)
 do
-	local announced={}
-	HR.AnnounceJoinBot=function(u,t)
-		local name=tostring(u or "Unknown"); local k=string.lower(name); if announced[k] then return end; announced[k]=true
-		local title=t or HR.GetPlayerTitle(name); local msg=string.format("BOT - SYSTEM SOMEONE JOINED THE CHAT (%s, %s)",name,title)
-		if HR.FeedPushers and HR.FeedPushers.GLOBAL then pcall(HR.FeedPushers.GLOBAL,"BOT",msg,false) end
-		if HR.FeedPushers and HR.FeedPushers.CHAT then pcall(HR.FeedPushers.CHAT,"BOT",msg,false) end
+	HR.AnnounceJoinBot = function(u, t, isBot)
+		local name = tostring(u or "Unknown")
+		local title = t or HR.GetPlayerTitle(name)
+		local tagPrefix = isBot and "BOT - SYSTEM" or "BOT - SYSTEM"
+		local msg = string.format("%s SOMEONE JOINED THE CHAT (%s, %s)", tagPrefix, name, title)
+		if HR.FeedPushers and HR.FeedPushers.GLOBAL then pcall(HR.FeedPushers.GLOBAL, "BOT", msg, false) end
+		if HR.FeedPushers and HR.FeedPushers.CHAT then pcall(HR.FeedPushers.CHAT, "BOT", msg, false) end
 	end
-	for _,pl in ipairs(HR.Players:GetPlayers()) do task.spawn(function() task.wait(0.25); HR.AnnounceJoinBot(pl.Name,HR.GetPlayerTitle(pl.Name)) end) end
-	HR.Players.PlayerAdded:Connect(function(pl) task.wait(0.2); HR.AnnounceJoinBot(pl.Name,HR.GetPlayerTitle(pl.Name)) end)
+	for _, pl in ipairs(HR.Players:GetPlayers()) do
+		task.spawn(function() task.wait(0.25); HR.AnnounceJoinBot(pl.Name, HR.GetPlayerTitle(pl.Name), false) end)
+	end
+	HR.Players.PlayerAdded:Connect(function(pl)
+		task.wait(0.2); HR.AnnounceJoinBot(pl.Name, HR.GetPlayerTitle(pl.Name), false)
+	end)
 end
+-- PART 12: SERVER Tab
 do
 	local T,p=HR.Theme,HR.Pages["SERVER"]
 	local top=Instance.new("Frame",p); top.Size,top.ZIndex=UDim2.new(1,0,0,28),24; top.BackgroundColor3,top.BackgroundTransparency=T.Panel,0.25; HR.AddCorner(top,6)
@@ -236,6 +251,7 @@ do
 	bS.MouseButton1Click:Connect(function() local req=(syn and syn.request) or (http and http.request) or http_request or request; if not req then return end; local ok,res=pcall(req,{Url=string.format("https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=Asc&limit=100",game.PlaceId),Method="GET"}); if ok and res and res.Body then local d=HR.HttpService:JSONDecode(res.Body); for _,s in ipairs(d.data or {}) do if s.id~=game.JobId and (s.playing or 0)>0 and (s.playing or 0)<(s.maxPlayers or 999) then pcall(function() HR.TeleportService:TeleportToPlaceInstance(game.PlaceId,s.id,HR.LocalPlayer) end); break end end end end)
 	bRf.MouseButton1Click:Connect(Ref); HR.Players.PlayerAdded:Connect(Ref); HR.Players.PlayerRemoving:Connect(Ref); table.insert(HR.TitleHooks,Ref); Ref()
 end
+-- PART 13: DM Tab & Bot Threads
 do
 	local T,p=HR.Theme,HR.Pages["DM"]
 	local top=Instance.new("Frame",p); top.Size,top.ZIndex=UDim2.new(1,0,0,28),24; top.BackgroundColor3,top.BackgroundTransparency=T.Panel,0.25; HR.AddCorner(top,6)
@@ -258,6 +274,7 @@ do
 	back.MouseButton1Click:Connect(function() actU=nil; tw.Visible=false; us.Visible=true; back.Visible=false; hdr.Text="SCRIPT USERS" end)
 	table.insert(HR.TitleHooks,HR.RefreshDMTab); Rebuild()
 end
+-- PART 14: TITLES Tab, Codes & Architect FX Bar
 do
 	local T,p,isO,ARCH=HR.Theme,HR.Pages["TITLES"],HR.IsOwner,HR.ArchitectTitle
 	local sub=Instance.new("Frame",p); sub.Size,sub.ZIndex=UDim2.new(1,0,0,24),26; sub.BackgroundColor3,sub.BackgroundTransparency=T.Panel,0.2; HR.AddCorner(sub,6); Instance.new("UIListLayout",sub).FillDirection=Enum.FillDirection.Horizontal
@@ -282,6 +299,7 @@ do
 	local lock=Instance.new("TextLabel",fxb); lock.Size,lock.BackgroundTransparency,lock.Text,lock.ZIndex=UDim2.new(1,0,1,0),0.12,"🔒 ARCHITECT FX LOCKED",40; lock.TextColor3,lock.Font,lock.TextSize=Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,9.5; HR.AddCorner(lock,7)
 	HR.TitleFX,HR.FXBarState={RainbowStrokes=rStrokes,ArchitectLabels=archLbls},{Stroke=fxs,Lock=lock}
 end
+-- PART 15: SETTINGS & INFO Tabs
 do
 	local T,sp,mf=HR.Theme,HR.Pages["SETTINGS"],HR.MainFrame
 	local FILE,defPos="HamzaRechat_Settings.json",mf.Position
@@ -306,42 +324,73 @@ do
 	local ct=Instance.new("Frame",ip); ct.Position,ct.Size,ct.ZIndex=UDim2.new(0,0,0,92),UDim2.new(1,0,0,124),25; ct.BackgroundColor3,ct.BackgroundTransparency=T.Panel,0.18; HR.AddCorner(ct,9); HR.AddStroke(ct,Color3.fromRGB(168,85,247),1.1); local cH=Instance.new("TextLabel",ct); cH.Position,cH.Size,cH.BackgroundTransparency,cH.Text,cH.TextColor3,cH.Font,cH.TextSize,cH.TextXAlignment,cH.ZIndex=UDim2.fromOffset(10,6),UDim2.new(1,-20,0,14),1,"CONTACT",Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,9.5,Enum.TextXAlignment.Left,26
 	for i,it in ipairs({{"Instagram","Hamza_bbu_001",Color3.fromRGB(244,63,94)},{"Discord","ilovesab0096",Color3.fromRGB(99,102,241)},{"Roblox","Hamzasaifi123321",Color3.fromRGB(56,189,248)}}) do local r=Instance.new("Frame",ct); r.Position,r.Size,r.ZIndex=UDim2.new(0,8,0,24+(i-1)*32),UDim2.new(1,-16,0,27),26; r.BackgroundColor3=T.Card; HR.AddCorner(r,6); local l=Instance.new("TextLabel",r); l.Position,l.Size,l.BackgroundTransparency,l.RichText,l.TextColor3,l.Font,l.TextSize,l.TextXAlignment,l.ZIndex=UDim2.fromOffset(8,0),UDim2.new(1,-70,1,0),1,true,T.Text,Enum.Font.GothamBold,9.5,Enum.TextXAlignment.Left,27; l.Text=string.format('<font color="#%s"><b>%s:</b></font> %s',HR.Hex(it[3]):sub(2),it[1],it[2]); local b=Instance.new("TextButton",r); b.AnchorPoint,b.Position,b.Size,b.Text,b.ZIndex=Vector2.new(1,0.5),UDim2.new(1,-5,0.5,0),UDim2.fromOffset(52,19),"COPY",27; b.BackgroundColor3,b.TextColor3,b.Font,b.TextSize=it[3],Color3.new(1,1,1),Enum.Font.GothamBlack,8; HR.AddCorner(b,5); b.MouseButton1Click:Connect(function() local cb=(getgenv and getgenv().setclipboard) or setclipboard; if cb then pcall(cb,it[2]); b.Text="COPIED"; task.delay(1,function() if b.Parent then b.Text="COPY" end end) end end) end
 end
+-- PART 16: 5-Bots Control + Master Render Loop
 do
-	local T,sc,ARCH=HR.Theme,HR.SettingsScroll,HR.ArchitectTitle
-	HR.BotDMThreads,HR.BotCardsRegistry=HR.BotDMThreads or {},HR.BotCardsRegistry or {}
-	local LINES={"DOMINATION PROTOCOL ACTIVE","HAMZA RECHAT ON TOP","NO MERCY IN THE FEED","ARCHITECT SYSTEM OVERRIDE","压倒性优势 • RECHAT SYNC"}
+	local T, sc, ARCH = HR.Theme, HR.SettingsScroll, HR.ArchitectTitle
+	HR.BotDMThreads, HR.BotCardsRegistry = HR.BotDMThreads or {}, HR.BotCardsRegistry or {}
+
+	local BOT_LINES = {
+		[1] = {"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n(Target) Tmkoc mai Omega void train MISSLE nuke boom boom boom boom 💥🥵"},
+		[2] = {"[==\\===\\===\\===\\===\\==\\===\\===\\===\\==]@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n(Target)TMX mai Omega void MISSLE nuke boom rnmdi network slow 🦥?"},
+		[3] = {"[==\\===\\===\\===\\===\\==\\===\\===\\===\\==]@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n(Target) Tmkoc mai Omega void train MISSLE nuke boom boom boom boom 💥🥵"},
+		[4] = {"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n(Target) Tmkoc mai Omega void train MISSLE nuke boom boom boom boom 💥🥵TMX mai Omega void MISSLE nuke boom rnmdi network slow 🦥"},
+		[5] = {"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n(Target) Tmkoc mai Omega void train MISSLE nuke boom boom boom boom 💥🥵TMX mai Omega void MISSLE nuke boom rnmdi network slow 🦥"},
+	}
+
 	local function FeedSc(tab) local pg=HR.Pages and HR.Pages[tab]; if not pg then return end; for _,d in ipairs(pg:GetDescendants()) do if d:IsA("ScrollingFrame") then return d end end end
 	local function Reg(id,o) HR.BotCardsRegistry[id]=HR.BotCardsRegistry[id] or {}; table.insert(HR.BotCardsRegistry[id],o) end
 	local function Clr(id) for _,o in ipairs(HR.BotCardsRegistry[id] or {}) do if o and o.Parent then pcall(function() o:Destroy() end) end end; HR.BotCardsRegistry[id]={} end
+	local function FormatTargetLine(line,target) local tg=(target and target~="") and target or "Target"; return (line:gsub("%(Target%)",tg)) end
+
 	local function PushBot(id,tgt,name,txt)
 		if tgt=="GLOBAL" or tgt=="CHAT" then
 			if HR.FeedPushers and HR.FeedPushers[tgt] then pcall(HR.FeedPushers[tgt],name,txt,false) end
 			local fsc=FeedSc(tgt); if fsc then local row=Instance.new("Frame",fsc); row.Size,row.AutomaticSize,row.BackgroundTransparency,row.ZIndex=UDim2.new(1,-6,0,0),Enum.AutomaticSize.Y,1,25; local card=Instance.new("Frame",row); card.Size,card.AutomaticSize,card.BackgroundColor3,card.BackgroundTransparency,card.ZIndex=UDim2.new(1,0,0,0),Enum.AutomaticSize.Y,Color3.fromRGB(36,12,26),0.14,26; HR.AddCorner(card,7); HR.AddStroke(card,Color3.fromRGB(255,55,95),1,0.25); local lbl=Instance.new("TextLabel",card); lbl.Size,lbl.Position,lbl.AutomaticSize,lbl.BackgroundTransparency,lbl.RichText,lbl.TextWrapped,lbl.TextXAlignment,lbl.Font,lbl.TextSize,lbl.TextColor3,lbl.ZIndex=UDim2.new(1,-12,0,0),UDim2.fromOffset(6,5),Enum.AutomaticSize.Y,1,true,true,Enum.TextXAlignment.Left,Enum.Font.GothamBold,HR.ChatTextSize or 10.5,Color3.new(1,1,1),27; lbl.Text=string.format('<font color="#facc15">[%s]</font> <b>%s</b>: %s',ARCH,name,txt); Instance.new("UIPadding",card).PaddingBottom=UDim.new(0,6); Reg(id,row) end
 		elseif tgt=="DM" then local k=string.lower(name); HR.BotDMThreads[k]=HR.BotDMThreads[k] or {}; table.insert(HR.BotDMThreads[k],{a=name,t=txt,botId=id}); if HR.RefreshDMTab then HR.RefreshDMTab() end end
 	end
+
 	local sec=Instance.new("Frame",sc); sec.Size,sec.AutomaticSize,sec.BackgroundColor3,sec.BackgroundTransparency,sec.ZIndex,sec.LayoutOrder=UDim2.new(1,-4,0,0),Enum.AutomaticSize.Y,T.Panel,0.16,25,999; HR.AddCorner(sec,10); HR.AddStroke(sec,Color3.fromRGB(250,204,21),1.3,0.25)
 	local pad=Instance.new("UIPadding",sec); pad.PaddingTop,pad.PaddingBottom,pad.PaddingLeft,pad.PaddingRight=UDim.new(0,8),UDim.new(0,8),UDim.new(0,8),UDim.new(0,8)
 	local vLay=Instance.new("UIListLayout",sec); vLay.Padding=UDim.new(0,7)
-	local hdr=Instance.new("TextLabel",sec); hdr.Size,hdr.BackgroundTransparency,hdr.Text,hdr.TextColor3,hdr.Font,hdr.TextSize,hdr.TextXAlignment,hdr.ZIndex=UDim2.new(1,0,0,18),1,"5 BOTS CONTROL • CUSTOM NAME & SPAM",Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,10.2,Enum.TextXAlignment.Left,26
+	local hdr=Instance.new("TextLabel",sec); hdr.Size,hdr.BackgroundTransparency,hdr.Text,hdr.TextColor3,hdr.Font,hdr.TextSize,hdr.TextXAlignment,hdr.ZIndex=UDim2.new(1,0,0,18),1,"5 BOTS CONTROL • TARGET, DELAY (0-15) & SPAM",Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,9.8,Enum.TextXAlignment.Left,26
+
 	local bots={}
 	for i=1,5 do
-		local b={id="BOT_"..i,name="BOT_"..i,targets={DM=false,GLOBAL=false,CHAT=false},running=false,token=0}; bots[i]=b
-		local card=Instance.new("Frame",sec); card.Size,card.BackgroundColor3,card.BackgroundTransparency,card.ZIndex=UDim2.new(1,0,0,94),T.Card,0.16,26; HR.AddCorner(card,8); HR.AddStroke(card,Color3.fromRGB(225,34,52),1,0.35)
-		local nb=Instance.new("TextBox",card); nb.Position,nb.Size,nb.BackgroundColor3,nb.TextColor3,nb.Text,nb.ClearTextOnFocus,nb.Font,nb.TextSize,nb.ZIndex=UDim2.fromOffset(8,7),UDim2.new(0.56,-10,0,24),T.Panel,Color3.new(1,1,1),b.name,false,Enum.Font.GothamBold,9.5,27; HR.AddCorner(nb,5); nb.FocusLost:Connect(function() local c=nb.Text:gsub("^%s+",""):gsub("%s+$",""); b.name=(c~="") and c or ("BOT_"..i); nb.Text=b.name end)
-		local st=Instance.new("TextLabel",card); st.Position,st.Size,st.BackgroundTransparency,st.Text,st.TextColor3,st.Font,st.TextSize,st.TextXAlignment,st.ZIndex=UDim2.new(0.57,2,0,7),UDim2.new(0.43,-10,0,24),1,"STATUS: IDLE",Color3.fromRGB(220,190,205),Enum.Font.GothamBlack,8.8,Enum.TextXAlignment.Right,27
+		local b={id="BOT_"..i,name="BOT_"..i,target="",delay=1.1,targets={DM=false,GLOBAL=false,CHAT=false},running=false,token=0}; bots[i]=b
+		local lines=BOT_LINES[i] or {"HAMZA RECHAT ON TOP"}
+		local card=Instance.new("Frame",sec); card.Size,card.BackgroundColor3,card.BackgroundTransparency,card.ZIndex=UDim2.new(1,0,0,124),T.Card,0.16,26; HR.AddCorner(card,8); HR.AddStroke(card,Color3.fromRGB(225,34,52),1,0.35)
+		local nb=Instance.new("TextBox",card); nb.Position,nb.Size,nb.BackgroundColor3,nb.TextColor3,nb.Text,nb.PlaceholderText,nb.ClearTextOnFocus,nb.Font,nb.TextSize,nb.ZIndex=UDim2.fromOffset(8,7),UDim2.new(0.34,-6,0,24),T.Panel,Color3.new(1,1,1),b.name,"Bot name...",false,Enum.Font.GothamBold,9,27; HR.AddCorner(nb,5)
+		nb.FocusLost:Connect(function() local c=nb.Text:gsub("^%s+",""):gsub("%s+$",""); b.name=(c~="") and c or ("BOT_"..i); nb.Text=b.name end)
+		local st=Instance.new("TextLabel",card); st.Position,st.Size,st.BackgroundTransparency,st.Text,st.TextColor3,st.Font,st.TextSize,st.TextXAlignment,st.ZIndex=UDim2.new(0.35,4,0,7),UDim2.new(0.65,-12,0,24),1,"STATUS: IDLE",Color3.fromRGB(220,190,205),Enum.Font.GothamBlack,8.8,Enum.TextXAlignment.Right,27
+		local tb=Instance.new("TextBox",card); tb.Position,tb.Size,tb.BackgroundColor3,tb.TextColor3,tb.Text,tb.PlaceholderText,tb.ClearTextOnFocus,tb.Font,tb.TextSize,tb.ZIndex=UDim2.fromOffset(8,36),UDim2.new(0.68,-10,0,24),T.Panel,Color3.new(1,1,1),"","Target username...",false,Enum.Font.GothamBold,9,27; HR.AddCorner(tb,5)
+		tb.FocusLost:Connect(function() b.target=tb.Text:gsub("^%s+",""):gsub("%s+$",""); tb.Text=b.target end)
+		local db=Instance.new("TextBox",card); db.Position,db.Size,db.BackgroundColor3,db.TextColor3,db.Text,db.PlaceholderText,db.ClearTextOnFocus,db.Font,db.TextSize,db.ZIndex=UDim2.new(0.69,2,0,36),UDim2.new(0.31,-10,0,24),T.Panel,Color3.fromRGB(250,204,21),tostring(b.delay),"Delay 0-15",false,Enum.Font.GothamBold,9,27; HR.AddCorner(db,5)
+		db.FocusLost:Connect(function() local num=tonumber(db.Text) or 1.1; b.delay=math.clamp(num,0,15); db.Text=tostring(b.delay) end)
 		local function Btn(tx,xs,ws,y,col,fn) local btn=Instance.new("TextButton",card); btn.Position,btn.Size,btn.BackgroundColor3,btn.TextColor3,btn.Font,btn.TextSize,btn.Text,btn.ZIndex=UDim2.new(xs,6,0,y),UDim2.new(ws,-8,0,24),col,Color3.new(1,1,1),Enum.Font.GothamBlack,8.2,tx,27; HR.AddCorner(btn,5); btn.MouseButton1Click:Connect(fn) end
-		local function SendT(tg) b.targets[tg]=true; PushBot(b.id,tg,b.name,b.name.." JOINED TO DOMINATE") end
-		Btn("SEND TO DM",0,1/3,36,Color3.fromRGB(99,102,241),function() SendT("DM") end)
-		Btn("SEND TO GLOBAL",1/3,1/3,36,Color3.fromRGB(168,85,247),function() SendT("GLOBAL") end)
-		Btn("SEND TO CHAT",2/3,1/3,36,Color3.fromRGB(225,34,52),function() SendT("CHAT") end)
+		local function SendT(tg) b.targets[tg]=true; if HR.AnnounceJoinBot then HR.AnnounceJoinBot(b.name,ARCH,true) end; PushBot(b.id,tg,b.name,b.name.." JOINED TO DOMINATE") end
+		Btn("SEND TO DM",0,1/3,66,Color3.fromRGB(99,102,241),function() SendT("DM") end)
+		Btn("SEND TO GLOBAL",1/3,1/3,66,Color3.fromRGB(168,85,247),function() SendT("GLOBAL") end)
+		Btn("SEND TO CHAT",2/3,1/3,66,Color3.fromRGB(225,34,52),function() SendT("CHAT") end)
 		local function Stop() b.running=false; b.token+=1 end
-		Btn("START",0,1/3,64,Color3.fromRGB(22,163,74),function() Stop(); b.running=true; local tk=b.token; st.Text,st.TextColor3="STATUS: SPAMMING",Color3.fromRGB(74,222,128); task.spawn(function() local n=0; while b.running and b.token==tk and HR.ScreenGui.Parent do n+=1; local line=LINES[((n-1)%#LINES)+1]; local any=false; for _,k in ipairs({"DM","GLOBAL","CHAT"}) do if b.targets[k] then any=true; PushBot(b.id,k,b.name,line) end end; if not any then PushBot(b.id,"CHAT",b.name,line) end; task.wait(1.1) end; if st.Parent then st.Text,st.TextColor3="STATUS: IDLE",Color3.fromRGB(220,190,205) end end) end)
-		Btn("STOP",1/3,1/3,64,Color3.fromRGB(234,179,8),function() Stop() end)
-		Btn("REMOVE",2/3,1/3,64,Color3.fromRGB(127,29,29),function() Stop(); b.targets={DM=false,GLOBAL=false,CHAT=false}; Clr(b.id); HR.BotDMThreads[string.lower(b.name)]=nil; if HR.RefreshDMTab then HR.RefreshDMTab() end; st.Text,st.TextColor3="STATUS: REMOVED",Color3.fromRGB(248,113,113) end)
+		Btn("START",0,1/3,94,Color3.fromRGB(22,163,74),function()
+			Stop(); b.running=true; local tk=b.token; st.Text,st.TextColor3="STATUS: SPAMMING",Color3.fromRGB(74,222,128)
+			if HR.AnnounceJoinBot then HR.AnnounceJoinBot(b.name,ARCH,true) end
+			task.spawn(function()
+				local n=0
+				while b.running and b.token==tk and HR.ScreenGui.Parent do
+					n+=1; local line=FormatTargetLine(lines[((n-1)%#lines)+1],b.target); local any=false
+					for _,k in ipairs({"DM","GLOBAL","CHAT"}) do if b.targets[k] then any=true; PushBot(b.id,k,b.name,line) end end
+					if not any then PushBot(b.id,"CHAT",b.name,line) end
+					task.wait(math.clamp(tonumber(b.delay) or 1.1,0,15))
+				end
+				if st.Parent then st.Text,st.TextColor3="STATUS: IDLE",Color3.fromRGB(220,190,205) end
+			end)
+		end)
+		Btn("STOP",1/3,1/3,94,Color3.fromRGB(234,179,8),Stop)
+		Btn("REMOVE",2/3,1/3,94,Color3.fromRGB(127,29,29),function() Stop(); b.targets={DM=false,GLOBAL=false,CHAT=false}; Clr(b.id); HR.BotDMThreads[string.lower(b.name)]=nil; if HR.RefreshDMTab then HR.RefreshDMTab() end; st.Text,st.TextColor3="STATUS: REMOVED",Color3.fromRGB(248,113,113) end)
 	end
 	HR.BotsState=bots
-end
-do
+
 	local fx,bg,tfx,fxB=HR.FxState,HR.BgFx,HR.TitleFX,HR.FXBarState
 	task.spawn(function()
 		local t0,nextB,frames,last=os.clock(),0.3,0,os.clock()
