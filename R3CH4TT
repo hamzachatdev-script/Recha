@@ -54,32 +54,33 @@ HR.AddStroke = function(o,col,t,a) local s=Instance.new("UIStroke"); s.Color,s.T
 HR.SaveJSON = function(f,t) if writefile then pcall(function() writefile(f,HttpService:JSONEncode(t)) end) end end
 HR.LoadJSON = function(f) if isfile and readfile and isfile(f) then local ok,d=pcall(function() return HttpService:JSONDecode(readfile(f)) end); if ok and type(d)=="table" then return d end end end
 HR.Hex = function(c) return string.format("#%02X%02X%02X",math.clamp(math.floor(c.R*255),0,255),math.clamp(math.floor(c.G*255),0,255),math.clamp(math.floor(c.B*255),0,255)) end
--- PART 4: Architect Permissions, FX on KING, Commands & Styled Text
+-- PART 4: All-Title FX, Special Titles Rainbow, Commands & Relay Sync
 do
 	local OWNER, ARCH_TITLE, LP = HR.OwnerUsername, HR.ArchitectTitle, HR.LocalPlayer
 	HR.RemoteTitles, HR.UnlockedTitles, HR.RemoteEffects, HR.MutedUsers, HR.TitleHooks, HR.TitleHolders = {}, {}, {}, {}, {}, {}
 	HR.BotOwners = HR.BotOwners or {}
 	HR.ScriptUsers = HR.ScriptUsers or { [string.lower(OWNER)] = true, [string.lower(LP.Name)] = true }
-	HR.ArchitectFXMode, HR.ArchitectCoreColor = "BLOOD_NOVA", Color3.fromRGB(255,70,95)
+	HR.ArchitectFXMode, HR.ArchitectCoreColor = "PRISM", Color3.fromRGB(255,70,95)
 	HR.SpecialTitleSet = {[ARCH_TITLE]=true,["LONELY💔"]=true,["KING👑"]=true,["--दानव--"]=true,["--खलनायक--"]=true,["--देवता--"]=true,["OG"]=true,["OVERSEEN💗"]=true,["HOUNERD ONE🧿"]=true,["STAFF👷"]=true,["COMGAWD👑"]=true,["🌸AUKAT KE BAHAR💎"]=true,["AMBANI💵"]=true,["SMOKER💨"]=true,["<={JIGRI💗}=>"]=true,["[KENG]"]=true,["[NIGHTMARE]"]=true,["[SUGAR DADDY]"]=true,["D4DDY💋"]=true,["MOMMY🙈"]=true}
 	HR.TitleCaps = {[ARCH_TITLE]=1,["<={JIGRI💗}=>"]=7,["[KENG]"]=1,["[NIGHTMARE]"]=1,["[SUGAR DADDY]"]=1,["D4DDY💋"]=1,["MOMMY🙈"]=1}
 	HR.IsArchitectAccount = function() return LP.Name==OWNER end
 	HR.IsArchitectUser = function(u) return string.lower(u or "")==string.lower(OWNER) end
-	HR.GetPlayerTitle = function(u) local k=string.lower(u or ""); if k==string.lower(OWNER) then return HR.CurrentTitle or ARCH_TITLE end; local a=HR.RemoteTitles[k]; if a then return a end; if k==string.lower(LP.Name) then return HR.CurrentTitle end; return "Member" end
-	HR.CanUseTitleFX = function(u,t)
-		if not HR.IsArchitectUser(u) then return false end
-		local cur = t or HR.GetPlayerTitle(u)
-		return cur == ARCH_TITLE or cur == "KING👑"
+	HR.GetPlayerTitle = function(u)
+		local k=string.lower(u or "")
+		if HR.RemoteTitles[k] then return HR.RemoteTitles[k] end
+		if k==string.lower(OWNER) then return HR.CurrentTitle or ARCH_TITLE end
+		if k==string.lower(LP.Name) then return HR.CurrentTitle end
+		return "Member"
 	end
+	HR.CanUseTitleFX = function(u, t) return true end
+	HR.IsSpecialTitle = function(t) return HR.SpecialTitleSet[tostring(t or "")] == true end
 	HR.MarkScriptUser = function(u, announce)
 		local n = tostring(u or "")
 		if n == "" then return end
 		local k = string.lower(n)
 		local isNew = not HR.ScriptUsers[k]
 		HR.ScriptUsers[k] = true
-		if isNew and announce and HR.AnnounceJoinBot then
-			HR.AnnounceJoinBot(n, HR.GetPlayerTitle(n), false)
-		end
+		if isNew and announce and HR.AnnounceJoinBot then HR.AnnounceJoinBot(n, HR.GetPlayerTitle(n), false) end
 	end
 	HR.CanAnnounce = function(u)
 		if HR.IsArchitectUser(u) then return true end
@@ -115,8 +116,48 @@ do
 		end
 		return false
 	end
+	HR.ApplyRemoteCommand = function(tx)
+		if type(tx) ~= "string" then return false end
+		local a, b = tx:match("^%[HR_CMD:TITLE:([^:]+):([^%]]+)%]")
+		if a and b then
+			local k = string.lower(a)
+			HR.RemoteTitles[k] = b
+			HR.UnlockedTitles[k] = { [b] = true }
+			if k == string.lower(LP.Name) then HR.CurrentTitle = b end
+			HR.RefreshAllTitleViews(); return true
+		end
+		local u = tx:match("^%[HR_CMD:UNTITLE:([^%]]+)%]")
+		if u then
+			local k = string.lower(u)
+			HR.RemoteTitles[k] = "Member"
+			if k == string.lower(LP.Name) then HR.CurrentTitle = "Member" end
+			HR.RefreshAllTitleViews(); return true
+		end
+		local e1, e2 = tx:match("^%[HR_CMD:EFFECT:([^:]+):([^%]]+)%]")
+		if e1 and e2 then
+			local k = string.lower(e1)
+			HR.RemoteEffects[k] = e2
+			if k == string.lower(LP.Name) then HR.ArchitectFXMode = e2 end
+			HR.RefreshAllTitleViews(); return true
+		end
+		local mu = tx:match("^%[HR_CMD:MUTE:([^%]]+)%]")
+		if mu then HR.MuteUserAndBots(mu); HR.RefreshAllTitleViews(); return true end
+		local um = tx:match("^%[HR_CMD:UNMUTE:([^%]]+)%]")
+		if um then HR.UnmuteUserAndBots(um); HR.RefreshAllTitleViews(); return true end
+		return false
+	end
 	local VALID={PRISM=true,GOD_AURA=true,INFERNO=true,ECLIPSE=true,VOID_PULSE=true,SOLAR_CROWN=true,BLOOD_NOVA=true,GLITCH=true,RGB_OFF=true}
-	local function Sync(p) pcall(function() local ch=HR.TextChatService:FindFirstChild("TextChannels"); local g=ch and (ch:FindFirstChild("RBXGeneral") or ch:GetChildren()[1]); if g and g.SendAsync then g:SendAsync(p) end end) end
+	local function Sync(payload)
+		pcall(function()
+			local ch=HR.TextChatService:FindFirstChild("TextChannels")
+			local g=ch and (ch:FindFirstChild("RBXGeneral") or ch:GetChildren()[1])
+			if g and g.SendAsync then g:SendAsync(payload) end
+		end)
+		if HR.RelaySend then
+			task.spawn(HR.RelaySend, "GLOBAL", payload)
+			task.spawn(HR.RelaySend, "CHAT", payload)
+		end
+	end
 	HR.HandleArchitectCommand = function(raw)
 		if type(raw)~="string" or not raw:match("^/") then return false end
 		local isArch = HR.IsArchitectAccount()
@@ -136,7 +177,7 @@ do
 		end
 		if not isArch then return true end
 		if cmd == "/cmds" then
-			local list = "ARCHITECT CMDS (PRIVATE): /announce <msg>, /announcement <msg>, /cmds, /codes, /1..5 <player>, /unbot <player>, /mute <player>, /unmute <player>, /effect <player> <MODE>, /untitle <player>, /<TITLE> <player>\nNIGHTMARE CMD: /announce <msg>"
+			local list = "ARCHITECT CMDS: /announce, /cmds, /codes, /1..5 <player>, /unbot <player>, /mute <player>, /unmute <player>, /effect <player> <MODE>, /untitle <player>, /<TITLE> <player>"
 			if HR.FeedPushers and HR.FeedPushers.CHAT then pcall(HR.FeedPushers.CHAT, "SYSTEM (PRIVATE)", list, true) end
 			return true
 		end
@@ -164,40 +205,70 @@ do
 		local targetName = targetPlr and targetPlr.Name or (pts[2] or "")
 		if targetName == "" then return true end
 		local k = string.lower(targetName)
-		if cmd=="/untitle" then HR.RemoteTitles[k],HR.UnlockedTitles[k]="Member",nil; Sync("[HR_CMD:UNTITLE:"..targetName.."]")
-		elseif cmd=="/effect" then local m=string.upper(pts[3] or HR.ArchitectFXMode); if not VALID[m] then m="BLOOD_NOVA" end; HR.RemoteEffects[k]=m; Sync("[HR_CMD:EFFECT:"..targetName..":"..m.."]")
-		elseif cmd=="/mute" then HR.MuteUserAndBots(targetName); Sync("[HR_CMD:MUTE:"..targetName.."]")
-		elseif cmd=="/unmute" then HR.UnmuteUserAndBots(targetName); Sync("[HR_CMD:UNMUTE:"..targetName.."]")
-		else local t=pts[1]:sub(2); HR.RemoteTitles[k]=t; HR.UnlockedTitles[k]={[t]=true}; Sync("[HR_CMD:TITLE:"..targetName..":"..t.."]") end
+		if cmd=="/untitle" then
+			HR.RemoteTitles[k],HR.UnlockedTitles[k]="Member",nil
+			if k==string.lower(LP.Name) then HR.CurrentTitle="Member" end
+			Sync("[HR_CMD:UNTITLE:"..targetName.."]")
+		elseif cmd=="/effect" then
+			local m=string.upper(pts[3] or HR.ArchitectFXMode); if not VALID[m] then m="PRISM" end
+			HR.RemoteEffects[k]=m
+			if k==string.lower(LP.Name) then HR.ArchitectFXMode=m end
+			Sync("[HR_CMD:EFFECT:"..targetName..":"..m.."]")
+		elseif cmd=="/mute" then
+			HR.MuteUserAndBots(targetName); Sync("[HR_CMD:MUTE:"..targetName.."]")
+		elseif cmd=="/unmute" then
+			HR.UnmuteUserAndBots(targetName); Sync("[HR_CMD:UNMUTE:"..targetName.."]")
+		else
+			local rawTitle = raw:match("^/%S+%s+[^%s]+%s*(.+)$")
+			local t = (rawTitle and rawTitle ~= "" and rawTitle) or pts[1]:sub(2)
+			HR.RemoteTitles[k]=t; HR.UnlockedTitles[k]={[t]=true}
+			if k==string.lower(LP.Name) then HR.CurrentTitle=t end
+			Sync("[HR_CMD:TITLE:"..targetName..":"..t.."]")
+		end
 		HR.RefreshAllTitleViews(); return true
 	end
-	pcall(function() HR.TextChatService.MessageReceived:Connect(function(m)
-		local s=m.TextSource; if not s then return end; local pl=HR.Players:GetPlayerByUserId(s.UserId); local tx=m.Text or ""
-		if pl and pl.Name==OWNER then
-			local a,b=tx:match("^%[HR_CMD:TITLE:([^:]+):([^%]]+)%]"); if a and b then local k=string.lower(a); HR.RemoteTitles[k]=b; HR.UnlockedTitles[k]={[b]=true}; HR.RefreshAllTitleViews(); return end
-			local u=tx:match("^%[HR_CMD:UNTITLE:([^%]]+)%]"); if u then HR.RemoteTitles[string.lower(u)]="Member"; HR.RefreshAllTitleViews(); return end
-			local e1,e2=tx:match("^%[HR_CMD:EFFECT:([^:]+):([^%]]+)%]"); if e1 and e2 then HR.RemoteEffects[string.lower(e1)]=e2; HR.RefreshAllTitleViews(); return end
-			local mu=tx:match("^%[HR_CMD:MUTE:([^%]]+)%]"); if mu then HR.MuteUserAndBots(mu); HR.RefreshAllTitleViews(); return end
-			local um=tx:match("^%[HR_CMD:UNMUTE:([^%]]+)%]"); if um then HR.UnmuteUserAndBots(um); HR.RefreshAllTitleViews() end
-		end
-	end) end)
+	pcall(function()
+		HR.TextChatService.MessageReceived:Connect(function(m)
+			local s=m.TextSource; if not s then return end
+			local pl=HR.Players:GetPlayerByUserId(s.UserId); local tx=m.Text or ""
+			if pl and pl.Name==OWNER then HR.ApplyRemoteCommand(tx) end
+		end)
+	end)
 	HR.RenderStyledText = function(txt,e,mode,core,username,title)
-		if not HR.CanUseTitleFX(username or LP.Name,title) then return "<b>"..txt.."</b>" end
-		mode,core=mode or HR.ArchitectFXMode or "BLOOD_NOVA",core or HR.ArchitectCoreColor
-		if mode=="RGB_OFF" then return string.format('<font color="%s"><b>%s</b></font>',HR.Hex(core),txt) end
-		local out,i,len,sw={},0,utf8.len(txt) or #txt,((e*1.45)%1.4)-0.2; local r=Random.new(math.floor(e*28))
-		for _,cp in utf8.codes(txt) do i+=1; local t=i/math.max(len,1); local col=core
-			if mode=="PRISM" then col=Color3.fromHSV((e*0.3+t*0.9)%1,0.94,1)
-			elseif mode=="GOD_AURA" then col=Color3.fromRGB(56,189,248):Lerp(Color3.fromRGB(250,204,21),(math.sin(e*3.2-i*0.6)+1)*0.5)
-			elseif mode=="INFERNO" then col=Color3.fromRGB(225,29,72):Lerp(Color3.fromRGB(254,240,138),(math.sin(e*4.8-i*0.75)+1)*0.5)
-			elseif mode=="ECLIPSE" then col=Color3.fromRGB(126,34,206):Lerp(Color3.fromRGB(251,113,133),(math.cos(e*2.6+i*0.5)+1)*0.5)
-			elseif mode=="VOID_PULSE" then col=Color3.fromRGB(30,27,75):Lerp(Color3.fromRGB(192,132,252),(math.sin(e*5.4-i*0.95)+1)*0.5)
-			elseif mode=="SOLAR_CROWN" then col=Color3.fromRGB(245,158,11):Lerp(Color3.new(1,1,1),(math.sin(e*3.7-i*0.62)+1)*0.5*0.78)
-			elseif mode=="BLOOD_NOVA" then col=Color3.fromRGB(130,10,28):Lerp(Color3.fromRGB(255,75,105),(math.sin(e*4.3-i*0.66)+1)*0.5)
-			elseif mode=="GLITCH" then local rv=r:NextNumber(); col=(rv<0.25) and Color3.fromRGB(34,211,238) or ((rv<0.48) and Color3.fromRGB(244,63,94) or core) end
-			local d=math.abs(t-sw); if d<0.15 then col=col:Lerp(Color3.new(1,1,1),(1-d/0.15)*0.68) end
+		txt = tostring(txt or "")
+		local isSpecial = HR.IsSpecialTitle and HR.IsSpecialTitle(txt)
+		mode = mode or HR.RemoteEffects[string.lower(username or "")] or HR.ArchitectFXMode or "PRISM"
+		if isSpecial and mode == "RGB_OFF" then mode = "PRISM" end
+		core = core or HR.ArchitectCoreColor
+		local out,i,len,sw={},0,utf8.len(txt) or #txt,((e*1.45)%1.4)-0.2
+		local r=Random.new(math.floor(e*28))
+		for _,cp in utf8.codes(txt) do
+			i+=1
+			local t=i/math.max(len,1)
+			local col=core
+			if isSpecial or mode=="PRISM" then
+				col=Color3.fromHSV((e*0.35+t*0.95)%1,0.95,1)
+			elseif mode=="GOD_AURA" then
+				col=Color3.fromRGB(56,189,248):Lerp(Color3.fromRGB(250,204,21),(math.sin(e*3.2-i*0.6)+1)*0.5)
+			elseif mode=="INFERNO" then
+				col=Color3.fromRGB(225,29,72):Lerp(Color3.fromRGB(254,240,138),(math.sin(e*4.8-i*0.75)+1)*0.5)
+			elseif mode=="ECLIPSE" then
+				col=Color3.fromRGB(126,34,206):Lerp(Color3.fromRGB(251,113,133),(math.cos(e*2.6+i*0.5)+1)*0.5)
+			elseif mode=="VOID_PULSE" then
+				col=Color3.fromRGB(30,27,75):Lerp(Color3.fromRGB(192,132,252),(math.sin(e*5.4-i*0.95)+1)*0.5)
+			elseif mode=="SOLAR_CROWN" then
+				col=Color3.fromRGB(245,158,11):Lerp(Color3.new(1,1,1),(math.sin(e*3.7-i*0.62)+1)*0.5*0.78)
+			elseif mode=="BLOOD_NOVA" then
+				col=Color3.fromRGB(130,10,28):Lerp(Color3.fromRGB(255,75,105),(math.sin(e*4.3-i*0.66)+1)*0.5)
+			elseif mode=="GLITCH" then
+				local rv=r:NextNumber()
+				col=(rv<0.25) and Color3.fromRGB(34,211,238) or ((rv<0.48) and Color3.fromRGB(244,63,94) or core)
+			end
+			local d=math.abs(t-sw)
+			if d<0.15 then col=col:Lerp(Color3.new(1,1,1),(1-d/0.15)*0.68) end
 			table.insert(out,string.format('<font color="%s">%s</font>',HR.Hex(col),utf8.char(cp)))
-		end; return "<b>"..table.concat(out).."</b>"
+		end
+		return "<b>"..table.concat(out).."</b>"
 	end
 end
 -- PART 5: Avatar Cache & Loader Frame
@@ -343,7 +414,7 @@ do
 				if not lbl.Parent then return end
 				local t=HR.GetPlayerTitle(au)
 				local mode=HR.RemoteEffects[string.lower(au)] or HR.ArchitectFXMode
-				local styledTitle=HR.CanUseTitleFX(au,t) and HR.RenderStyledText(t,os.clock(),mode,HR.ArchitectCoreColor,au,t) or string.format('<font color="#facc15"><b>%s</b></font>',t)
+				local styledTitle=HR.RenderStyledText(t,os.clock(),mode,HR.ArchitectCoreColor,au,t)
 				lbl.Text=string.format('[%s] <b>%s</b>\n%s',styledTitle,au,st.msg)
 			end
 			ref(); table.insert(HR.TitleHooks,ref)
@@ -370,7 +441,7 @@ do
 		local sc = Instance.new("ScrollingFrame", p); sc.Size, sc.AutomaticCanvasSize, sc.ScrollBarThickness, sc.ZIndex = UDim2.new(1,0,1,-38), Enum.AutomaticSize.Y, 3, 25; sc.BackgroundColor3, sc.BackgroundTransparency = T.Panel, 0.55; HR.AddCorner(sc,7); Instance.new("UIListLayout",sc).Padding = UDim.new(0,5)
 		local iw = Instance.new("Frame", p); iw.Size, iw.Position, iw.ZIndex = UDim2.new(1,0,0,32), UDim2.new(0,0,1,-32), 26; iw.BackgroundColor3 = T.Card; HR.AddCorner(iw,7)
 		local box = Instance.new("TextBox", iw); box.Size, box.Position, box.BackgroundTransparency, box.ClearTextOnFocus, box.ZIndex = UDim2.new(1,-66,1,0), UDim2.fromOffset(6,0), 1, false, 28; box.PlaceholderText, box.Text, box.TextColor3, box.Font, box.TextSize, box.TextXAlignment = "Ask HAMZA AI anything...", "", Color3.new(1,1,1), Enum.Font.Gotham, 10.5, Enum.TextXAlignment.Left
-		local snd = Instance.new("TextButton", iw); snd.Size, snd.Position, snd.Text, snd.ZIndex = UDim2.fromOffset(56,26), UDim2.new(1,-60,0.5,-13), "ASK", 29; snd.BackgroundColor3, snd.TextColor3, snd.Font, snd.TextSize = T.Primary, Color3.new(1,1,1), Enum.Font.GothamBlack, 10; HR.AddCorner(snd,6)
+		local snd = Instance.new("TextButton", iw); snd.Size, snd.Position, snd.Text, snd.ZIndex = UDim2.fromOffset(56,26), UDim2.new(1,-60,0.5,-13), "ASK", 29; snd.BackgroundColor3,snd.TextColor3,snd.Font,snd.TextSize = T.Primary, Color3.new(1,1,1), Enum.Font.GothamBlack, 10; HR.AddCorner(snd,6)
 		local function CleanReply(s) return tostring(s or ""):gsub("%*%*(.-)%*%*", "%1"):gsub("`", "") end
 		local function PushAI(who, text, isAI)
 			local row = Instance.new("Frame", sc); row.Size, row.AutomaticSize, row.BackgroundTransparency, row.ZIndex = UDim2.new(1,-6,0,0), Enum.AutomaticSize.Y, 1, 26
@@ -448,7 +519,7 @@ do
 	back.MouseButton1Click:Connect(function() actU=nil; tw.Visible=false; us.Visible=true; back.Visible=false; hdr.Text="SCRIPT USERS" end)
 	table.insert(HR.TitleHooks,HR.RefreshDMTab); Rebuild()
 end
--- PART 15: TITLES Tab, Codes & Architect FX Bar
+-- PART 15: TITLES Tab, Codes & Unlocked FX Bar
 do
 	local T,p,isO,ARCH=HR.Theme,HR.Pages["TITLES"],HR.IsOwner,HR.ArchitectTitle
 	local sub=Instance.new("Frame",p); sub.Size,sub.ZIndex=UDim2.new(1,0,0,24),26; sub.BackgroundColor3,sub.BackgroundTransparency=T.Panel,0.2; HR.AddCorner(sub,6); Instance.new("UIListLayout",sub).FillDirection=Enum.FillDirection.Horizontal
@@ -468,8 +539,8 @@ do
 	local fxb=Instance.new("Frame",p); fxb.AnchorPoint,fxb.Position,fxb.Size,fxb.ZIndex=Vector2.new(0,1),UDim2.new(0,0,1,0),UDim2.new(1,0,0,48),32; fxb.BackgroundColor3=T.Panel; HR.AddCorner(fxb,7); local fxs=HR.AddStroke(fxb,Color3.fromRGB(250,204,21),1.3,0.2)
 	local Modes={"PRISM","GOD_AURA","INFERNO","ECLIPSE","VOID_PULSE","SOLAR_CROWN","BLOOD_NOVA","GLITCH","RGB_OFF"}
 	local row=Instance.new("Frame",fxb); row.Position,row.Size,row.BackgroundTransparency=UDim2.fromOffset(4,4),UDim2.new(1,-8,0,20),1; Instance.new("UIListLayout",row).FillDirection=Enum.FillDirection.Horizontal; local btns={}
-	for _,m in ipairs(Modes) do local b=Instance.new("TextButton",row); b.Size,b.Text,b.ZIndex=UDim2.new(1/#Modes,-2,1,0),m:sub(1,6),33; b.BackgroundColor3=(HR.ArchitectFXMode==m) and T.Primary or T.Card; b.TextColor3,b.Font,b.TextSize=Color3.new(1,1,1),Enum.Font.GothamBlack,6.5; HR.AddCorner(b,4); btns[m]=b; b.MouseButton1Click:Connect(function() if HR.CanUseTitleFX(HR.LocalPlayer.Name,HR.CurrentTitle) then HR.ArchitectFXMode=m; for k,x in pairs(btns) do x.BackgroundColor3=(k==m) and T.Primary or T.Card end; HR.RefreshAllTitleViews() end end) end
-	local lock=Instance.new("TextLabel",fxb); lock.Size,lock.BackgroundTransparency,lock.Text,lock.ZIndex=UDim2.new(1,0,1,0),0.12,"🔒 ARCHITECT FX LOCKED",40; lock.TextColor3,lock.Font,lock.TextSize=Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,9.5; HR.AddCorner(lock,7)
+	for _,m in ipairs(Modes) do local b=Instance.new("TextButton",row); b.Size,b.Text,b.ZIndex=UDim2.new(1/#Modes,-2,1,0),m:sub(1,6),33; b.BackgroundColor3=(HR.ArchitectFXMode==m) and T.Primary or T.Card; b.TextColor3,b.Font,b.TextSize=Color3.new(1,1,1),Enum.Font.GothamBlack,6.5; HR.AddCorner(b,4); btns[m]=b; b.MouseButton1Click:Connect(function() HR.ArchitectFXMode=m; for k,x in pairs(btns) do x.BackgroundColor3=(k==m) and T.Primary or T.Card end; HR.RefreshAllTitleViews() end) end
+	local lock=Instance.new("TextLabel",fxb); lock.Size,lock.BackgroundTransparency,lock.Text,lock.Visible,lock.ZIndex=UDim2.new(1,0,1,0),0.12,"🔒 ARCHITECT FX LOCKED",false,40; lock.TextColor3,lock.Font,lock.TextSize=Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,9.5; HR.AddCorner(lock,7)
 	HR.TitleFX,HR.FXBarState={RainbowStrokes=rStrokes,ArchitectLabels=archLbls},{Stroke=fxs,Lock=lock}
 end
 -- PART 16: SETTINGS & INFO Tabs
@@ -481,7 +552,7 @@ do
 	local sc=Instance.new("ScrollingFrame",sp); sc.Size,sc.BackgroundTransparency,sc.BorderSizePixel,sc.ScrollBarThickness,sc.AutomaticCanvasSize,sc.ZIndex=UDim2.new(1,0,1,0),1,0,3,Enum.AutomaticSize.Y,24; HR.SettingsScroll=sc
 	local list=Instance.new("UIListLayout",sc); list.Padding,list.HorizontalAlignment=UDim.new(0,7),Enum.HorizontalAlignment.Center; list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() sc.CanvasSize=UDim2.new(0,0,0,list.AbsoluteContentSize.Y+12) end)
 	local function Sec(t,sub,h) local f=Instance.new("Frame",sc); f.Size,f.BackgroundColor3,f.BackgroundTransparency,f.ZIndex=UDim2.new(1,-4,0,h),T.Panel,0.18,25; HR.AddCorner(f,9); HR.AddStroke(f,Color3.fromRGB(168,85,247),1.1,0.35); local l=Instance.new("TextLabel",f); l.Position,l.Size,l.BackgroundTransparency,l.Text,l.TextColor3,l.Font,l.TextSize,l.TextXAlignment,l.ZIndex=UDim2.fromOffset(10,5),UDim2.new(1,-20,0,14),1,t,Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,9.5,Enum.TextXAlignment.Left,26; if sub then local s=Instance.new("TextLabel",f); s.Position,s.Size,s.BackgroundTransparency,s.Text,s.TextColor3,s.Font,s.TextSize,s.TextXAlignment,s.ZIndex=UDim2.fromOffset(10,18),UDim2.new(1,-20,0,12),1,sub,Color3.fromRGB(205,185,210),Enum.Font.Gotham,8.2,Enum.TextXAlignment.Left,26 end; return f end
-	local function Tog(p,y,t,d,k,fn) local r=Instance.new("Frame",p); r.Position,r.Size,r.BackgroundColor3,r.BackgroundTransparency,r.ZIndex=UDim2.new(0,8,0,y),UDim2.new(1,-16,0,36),T.Card,0.22,26; HR.AddCorner(r,7); local l1=Instance.new("TextLabel",r); l1.Position,l1.Size,l1.BackgroundTransparency,l1.Text,l1.TextColor3,l1.Font,l1.TextSize,l1.TextXAlignment,l1.ZIndex=UDim2.fromOffset(10,3),UDim2.new(1,-70,0,15),1,t,T.Text,Enum.Font.GothamBold,9.8,Enum.TextXAlignment.Left,27; local l2=Instance.new("TextLabel",r); l2.Position,l2.Size,l1.BackgroundTransparency,l2.Text,l2.TextColor3,l2.Font,l2.TextSize,l2.TextXAlignment,l2.ZIndex=UDim2.fromOffset(10,18),UDim2.new(1,-70,0,13),1,d,Color3.fromRGB(195,175,195),Enum.Font.Gotham,8,Enum.TextXAlignment.Left,27; local pill=Instance.new("TextButton",r); pill.AnchorPoint,pill.Position,pill.Size,pill.Text,pill.ZIndex=Vector2.new(1,0.5),UDim2.new(1,-9,0.5,0),UDim2.fromOffset(42,20),"",27; HR.AddCorner(pill,10); local kb=Instance.new("Frame",pill); kb.Size,kb.BackgroundColor3,kb.ZIndex=UDim2.fromOffset(16,16),Color3.new(1,1,1),28; HR.AddCorner(kb,8); local function paint() local on=cfg[k]==true; pill.BackgroundColor3=on and Color3.fromRGB(147,51,234) or Color3.fromRGB(62,42,60); kb.Position=on and UDim2.new(1,-18,0.5,-8) or UDim2.new(0,2,0.5,-8) end; paint(); pill.MouseButton1Click:Connect(function() cfg[k]=not cfg[k]; paint(); Save(); if fn then fn(cfg[k]) end end) end
+	local function Tog(p,y,t,d,k,fn) local r=Instance.new("Frame",p); r.Position,r.Size,r.BackgroundColor3,r.BackgroundTransparency,r.ZIndex=UDim2.new(0,8,0,y),UDim2.new(1,-16,0,36),T.Card,0.22,26; HR.AddCorner(r,7); local l1=Instance.new("TextLabel",r); l1.Position,l1.Size,l1.BackgroundTransparency,l1.Text,l1.TextColor3,l1.Font,l1.TextSize,l1.TextXAlignment,l1.ZIndex=UDim2.fromOffset(10,3),UDim2.new(1,-70,0,15),1,t,T.Text,Enum.Font.GothamBold,9.8,Enum.TextXAlignment.Left,27; local l2=Instance.new("TextLabel",r); l2.Position,l2.Size,l2.BackgroundTransparency,l2.Text,l2.TextColor3,l2.Font,l2.TextSize,l2.TextXAlignment,l1.ZIndex=UDim2.fromOffset(10,18),UDim2.new(1,-70,0,13),1,d,Color3.fromRGB(195,175,195),Enum.Font.Gotham,8,Enum.TextXAlignment.Left,27; local pill=Instance.new("TextButton",r); pill.AnchorPoint,pill.Position,pill.Size,pill.Text,pill.ZIndex=Vector2.new(1,0.5),UDim2.new(1,-9,0.5,0),UDim2.fromOffset(42,20),"",27; HR.AddCorner(pill,10); local kb=Instance.new("Frame",pill); kb.Size,kb.BackgroundColor3,kb.ZIndex=UDim2.fromOffset(16,16),Color3.new(1,1,1),28; HR.AddCorner(kb,8); local function paint() local on=cfg[k]==true; pill.BackgroundColor3=on and Color3.fromRGB(147,51,234) or Color3.fromRGB(62,42,60); kb.Position=on and UDim2.new(1,-18,0.5,-8) or UDim2.new(0,2,0.5,-8) end; paint(); pill.MouseButton1Click:Connect(function() cfg[k]=not cfg[k]; paint(); Save(); if fn then fn(cfg[k]) end end) end
 	local function Seg(p,y,lbl,opts,k,fn) local r=Instance.new("Frame",p); r.Position,r.Size,r.BackgroundColor3,r.BackgroundTransparency,r.ZIndex=UDim2.new(0,8,0,y),UDim2.new(1,-16,0,30),T.Card,0.22,26; HR.AddCorner(r,7); local l=Instance.new("TextLabel",r); l.Position,l.Size,l.BackgroundTransparency,l.Text,l.TextColor3,l.Font,l.TextSize,l.TextXAlignment,l.ZIndex=UDim2.fromOffset(10,0),UDim2.new(0.42,0,1,0),1,lbl,T.Text,Enum.Font.GothamBold,9.5,Enum.TextXAlignment.Left,27; local bs={}; for i,o in ipairs(opts) do local b=Instance.new("TextButton",r); b.Position,b.Size,b.Text,b.Font,b.TextSize,b.TextColor3,b.ZIndex=UDim2.new(0.44+(i-1)*(0.54/#opts),0,0.5,-10),UDim2.new(0.54/#opts-0.015,0,0,20),tostring(o)..(k=="guiScale" and "%" or ""),Enum.Font.GothamBold,8.6,Color3.new(1,1,1),27; HR.AddCorner(b,5); bs[o]=b; b.MouseButton1Click:Connect(function() cfg[k]=o; for x,yB in pairs(bs) do yB.BackgroundColor3=(x==o) and Color3.fromRGB(147,51,234) or T.Panel end; Save(); if fn then fn(o) end end) end; for x,yB in pairs(bs) do yB.BackgroundColor3=(x==cfg[k]) and Color3.fromRGB(147,51,234) or T.Panel end end
 	Sec("HAMZA RECHAT SETTINGS","Preferences save automatically to your device",36)
 	local perf=Sec("PERFORMANCE & LAG REDUCER",nil,72); Tog(perf,24,"FPS Boost (Shader Reducer)","Lower game shadows & heavy FX","fpsBoost",function(on) pcall(function() HR.Lighting.GlobalShadows=not on end) end)
@@ -497,7 +568,7 @@ do
 	local ct=Instance.new("Frame",ip); ct.Position,ct.Size,ct.ZIndex=UDim2.new(0,0,0,92),UDim2.new(1,0,0,124),25; ct.BackgroundColor3,ct.BackgroundTransparency=T.Panel,0.18; HR.AddCorner(ct,9); HR.AddStroke(ct,Color3.fromRGB(168,85,247),1.1); local cH=Instance.new("TextLabel",ct); cH.Position,cH.Size,cH.BackgroundTransparency,cH.Text,cH.TextColor3,cH.Font,cH.TextSize,cH.TextXAlignment,cH.ZIndex=UDim2.fromOffset(10,6),UDim2.new(1,-20,0,14),1,"CONTACT",Color3.fromRGB(250,204,21),Enum.Font.GothamBlack,9.5,Enum.TextXAlignment.Left,26
 	for i,it in ipairs({{"Instagram","Hamza_bbu_001",Color3.fromRGB(244,63,94)},{"Discord","ilovesab0096",Color3.fromRGB(99,102,241)},{"Roblox","Hamzasaifi123321",Color3.fromRGB(56,189,248)}}) do local r=Instance.new("Frame",ct); r.Position,r.Size,r.ZIndex=UDim2.new(0,8,0,24+(i-1)*32),UDim2.new(1,-16,0,27),26; r.BackgroundColor3=T.Card; HR.AddCorner(r,6); local l=Instance.new("TextLabel",r); l.Position,l.Size,l.BackgroundTransparency,l.RichText,l.TextColor3,l.Font,l.TextSize,l.TextXAlignment,l.ZIndex=UDim2.fromOffset(8,0),UDim2.new(1,-70,1,0),1,true,T.Text,Enum.Font.GothamBold,9.5,Enum.TextXAlignment.Left,27; l.Text=string.format('<font color="#%s"><b>%s:</b></font> %s',HR.Hex(it[3]):sub(2),it[1],it[2]); local b=Instance.new("TextButton",r); b.AnchorPoint,b.Position,b.Size,b.Text,b.ZIndex=Vector2.new(1,0.5),UDim2.new(1,-5,0.5,0),UDim2.fromOffset(52,19),"COPY",27; b.BackgroundColor3,b.TextColor3,b.Font,b.TextSize=it[3],Color3.new(1,1,1),Enum.Font.GothamBlack,8; HR.AddCorner(b,5); b.MouseButton1Click:Connect(function() local cb=(getgenv and getgenv().setclipboard) or setclipboard; if cb then pcall(cb,it[2]); b.Text="COPIED"; task.delay(1,function() if b.Parent then b.Text="COPY" end end) end end) end
 end
--- PART 17: Architect-Only 5-Bots, Master Loop & Relay Bridge
+-- PART 17: Architect-Only 5-Bots, Master Loop & Fast Parallel Relay Bridge
 do
 	local T, sc, ARCH = HR.Theme, HR.SettingsScroll, HR.ArchitectTitle
 	HR.BotDMThreads, HR.BotCardsRegistry = HR.BotDMThreads or {}, HR.BotCardsRegistry or {}
@@ -508,8 +579,6 @@ do
 		[4] = {"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n(Target) Tmkoc mai Omega void train MISSLE nuke boom boom boom boom 💥🥵TMX mai Omega void MISSLE nuke boom rnmdi network slow 🦥"},
 		[5] = {"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n(Target) Tmkoc mai Omega void train MISSLE nuke boom boom boom boom 💥🥵TMX mai Omega void MISSLE nuke boom rnmdi network slow 🦥"},
 	}
-	local function FeedSc(tab) local pg=HR.Pages and HR.Pages[tab]; if not pg then return end; for _,d in ipairs(pg:GetDescendants()) do if d:IsA("ScrollingFrame") then return d end end end
-	local function Reg(id,o) HR.BotCardsRegistry[id]=HR.BotCardsRegistry[id] or {}; table.insert(HR.BotCardsRegistry[id],o) end
 	local function Clr(id) for _,o in ipairs(HR.BotCardsRegistry[id] or {}) do if o and o.Parent then pcall(function() o:Destroy() end) end end; HR.BotCardsRegistry[id]={} end
 	local function FormatTargetLine(line,target) local tg=(target and target~="") and target or "Target"; return (line:gsub("%(Target%)",tg)) end
 	local function PushBot(id,tgt,name,txt)
@@ -570,15 +639,14 @@ do
 			for _,s in ipairs(bg.Stars) do s[1].BackgroundTransparency=0.15+math.abs(math.sin(e*s[2]+s[3]))*0.75 end
 			if fx.snowOn() and HR.MainFrame.Visible then for _,fl in ipairs(fx.flakes) do fl[3]+=fl[4]*0.016; if fl[3]>1.02 then fl[3]=-0.04; fl[2]=fx.rng:NextNumber(0.01,0.99) end; fl[1].Position=UDim2.fromScale(math.clamp(fl[2]+math.sin(e*fl[6]+fl[7])*fl[5],0.01,0.99),fl[3]) end end
 			if now>=nextB and fx.burstOn() then nextB=now+fx.rng:NextNumber(0.6,1.2); bg.BigBurst() end
-			local canFX = HR.CanUseTitleFX(HR.LocalPlayer.Name,HR.CurrentTitle)
-			fxB.Lock.Visible = not canFX
+			fxB.Lock.Visible = false
 			local curTitle=HR.GetPlayerTitle(HR.OwnerUsername)
-			local rTxt=HR.CanUseTitleFX(HR.OwnerUsername,curTitle) and HR.RenderStyledText(curTitle,e,HR.ArchitectFXMode,HR.ArchitectCoreColor,HR.OwnerUsername,curTitle) or ('<font color="#facc15"><b>'..curTitle..'</b></font>')
+			local rTxt=HR.RenderStyledText(curTitle,e,HR.ArchitectFXMode,HR.ArchitectCoreColor,HR.OwnerUsername,curTitle)
 			for _,b in ipairs(tfx.ArchitectLabels) do if b.Parent then b.Text=rTxt end end
 			if HR.InfoTitleLabel and HR.InfoTitleLabel.Parent then HR.InfoTitleLabel.Text=rTxt end
 			for i,st in ipairs(tfx.RainbowStrokes) do if st.Parent then st.Color=Color3.fromHSV(((e*0.14)+i*0.06)%1,0.9,1) end end
-			HR.BrandLbl.Text="HAMZA RECHAT • "..(canFX and ("⛓️ "..HR.RenderStyledText(HR.CurrentTitle,e,HR.ArchitectFXMode,HR.ArchitectCoreColor,HR.LocalPlayer.Name,HR.CurrentTitle)) or HR.CurrentTitle)
-			if (now - lastHook) >= 0.12 then lastHook = now; HR.RefreshAllTitleViews() end
+			HR.BrandLbl.Text="HAMZA RECHAT • ⛓️ "..HR.RenderStyledText(HR.CurrentTitle,e,HR.ArchitectFXMode,HR.ArchitectCoreColor,HR.LocalPlayer.Name,HR.CurrentTitle)
+			if (now - lastHook) >= 0.14 then lastHook = now; HR.RefreshAllTitleViews() end
 			HR.RunService.RenderStepped:Wait()
 		end
 	end)
@@ -588,10 +656,25 @@ do
 	local seen, lastTsByRoom = {}, {}
 	local function roomKey(room) return (room or "GLOBAL"):gsub("[^%w_%-]", "_") end
 	local function dmRoom(a, b) a, b = string.lower(tostring(a or "")), string.lower(tostring(b or "")); if a > b then a, b = b, a end; return "DM_" .. a .. "_" .. b end
-	HR.RelaySend = function(room, text) if not req or not text or text == "" then return end; pcall(function() req({ Url = string.format("%s/?room=%s", RELAY_URL, roomKey(room)), Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = HR.HttpService:JSONEncode({ author = HR.LocalPlayer.Name, text = tostring(text):sub(1, 340) }) }) end) end
+	HR.RelaySend = function(room, text)
+		if not req or not text or text == "" then return end
+		pcall(function()
+			local res = req({
+				Url = string.format("%s/?room=%s", RELAY_URL, roomKey(room)),
+				Method = "POST",
+				Headers = { ["Content-Type"] = "application/json" },
+				Body = HR.HttpService:JSONEncode({ author = HR.LocalPlayer.Name, text = tostring(text):sub(1, 340) })
+			})
+			if res and res.Body then
+				local okJ, d = pcall(HR.HttpService.JSONDecode, HR.HttpService, res.Body)
+				if okJ and type(d) == "table" and d.id then seen[tostring(d.id)] = true end
+			end
+		end)
+	end
 	HR.PollRoom = function(room, onMsg)
 		if not req then return end
-		local key = roomKey(room); local since = lastTsByRoom[key] or 0
+		local key = roomKey(room)
+		local since = math.max(0, (lastTsByRoom[key] or 0) - 2)
 		local ok, res = pcall(req, { Url = string.format("%s/?room=%s&since=%d", RELAY_URL, key, since), Method = "GET" })
 		if not (ok and res and res.Body) then return end
 		local okJ, list = pcall(HR.HttpService.JSONDecode, HR.HttpService, res.Body)
@@ -601,14 +684,15 @@ do
 				local id, ts = tostring(m.id or ""), tonumber(m.ts) or 0
 				if ts > (lastTsByRoom[key] or 0) then lastTsByRoom[key] = ts end
 				if id ~= "" and not seen[id] then
-					seen[id] = true; local au = tostring(m.author or ""); local tx = tostring(m.text or "")
-					if au ~= "" and string.lower(au) ~= string.lower(HR.LocalPlayer.Name) and not HR.IsUserMuted(au) then
-						local pUser = tx:match("^%[HR_PRESENCE:([^%]]+)%]")
-						if pUser then
-							if HR.MarkScriptUser then HR.MarkScriptUser(pUser, true) end
-						else
-							onMsg(au, tx)
-						end
+					seen[id] = true
+					local au = tostring(m.author or "")
+					local tx = tostring(m.text or "")
+					if HR.ApplyRemoteCommand and HR.ApplyRemoteCommand(tx) then continue end
+					local pUser = tx:match("^%[HR_PRESENCE:([^%]]+)%]")
+					if pUser then if HR.MarkScriptUser then HR.MarkScriptUser(pUser, true) end; continue end
+					if au ~= "" and not HR.IsUserMuted(au) then
+						local isMine = string.lower(au) == string.lower(HR.LocalPlayer.Name)
+						onMsg(au, tx, isMine)
 					end
 				end
 			end
@@ -616,13 +700,27 @@ do
 	end
 	HR.PollDMRoom = function(targetUser, onMsg) if targetUser and targetUser ~= "" then HR.PollRoom(dmRoom(HR.LocalPlayer.Name, targetUser), onMsg) end end
 	HR.SendDMRoom = function(targetUser, text) if targetUser and targetUser ~= "" then HR.RelaySend(dmRoom(HR.LocalPlayer.Name, targetUser), text) end end
+	local function startRoomPoller(room, tabName)
+		task.spawn(function()
+			while HR.ScreenGui and HR.ScreenGui.Parent do
+				HR.PollRoom(room, function(au, tx, isMine)
+					if HR.FeedPushers and HR.FeedPushers[tabName] then HR.FeedPushers[tabName](au, tx, isMine) end
+				end)
+				task.wait(0.8)
+			end
+		end)
+	end
+	startRoomPoller("GLOBAL", "GLOBAL")
+	startRoomPoller("CHAT", "CHAT")
 	task.spawn(function()
 		while HR.ScreenGui and HR.ScreenGui.Parent do
-			HR.PollRoom("GLOBAL", function(au, tx) if HR.FeedPushers and HR.FeedPushers.GLOBAL then HR.FeedPushers.GLOBAL(au, tx, false) end end)
-			HR.PollRoom("CHAT", function(au, tx) if HR.FeedPushers and HR.FeedPushers.CHAT then HR.FeedPushers.CHAT(au, tx, false) end end)
 			local actU = HR.GetActiveDMUser and HR.GetActiveDMUser()
-			if actU and actU ~= "" then HR.PollDMRoom(actU, function(au, tx) if HR.PushIncomingDM then HR.PushIncomingDM(actU, au, tx) end end) end
-			task.wait(2)
+			if actU and actU ~= "" then
+				HR.PollDMRoom(actU, function(au, tx, isMine)
+					if not isMine and HR.PushIncomingDM then HR.PushIncomingDM(actU, au, tx) end
+				end)
+			end
+			task.wait(0.8)
 		end
 	end)
 end
